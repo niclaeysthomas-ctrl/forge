@@ -1,5 +1,5 @@
 // FORGE — service worker (réseau d'abord, cache de secours hors-ligne)
-const CACHE = 'forge-v20-figures';
+const CACHE = 'forge-v21-dictee';
 const ASSETS = ['index.html', './', 'forge-sync.js'];
 
 self.addEventListener('install', e=>{
@@ -7,7 +7,7 @@ self.addEventListener('install', e=>{
 });
 self.addEventListener('activate', e=>{
   e.waitUntil(
-    caches.keys().then(keys=> Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+    caches.keys().then(keys=> Promise.all(keys.filter(k=>k!==CACHE && k.startsWith('forge-')).map(k=>caches.delete(k))))
       .then(()=> self.clients.claim())
   );
 });

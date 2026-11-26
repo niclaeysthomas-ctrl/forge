@@ -333,6 +333,62 @@
 .bchip.on{background:var(--cali);border-color:var(--cali);color:#fff;font-weight:700}
 .inp{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
 @media (max-width:420px){.bsel{flex-wrap:wrap}.bsel .bt{flex-basis:100%}}
+
+  /* ───── profil : objectif, taille, poids ───── */
+  .profcard{background:linear-gradient(135deg,#171327,#131d22);border:1px solid #3b3160}
+  .profgrid{display:flex;gap:10px;margin-top:10px}
+  .profgrid>div{flex:1;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  .profgrid b{display:block;font-size:17px;font-weight:800}
+  .profgrid small{display:block;color:var(--dim);font-size:11px;margin-top:1px}
+  .objopt{display:flex;gap:11px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);
+    border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+  .objopt.on{border-color:var(--cali);background:#1b1630}
+  .objopt .oe{font-size:22px;line-height:1.1;flex-shrink:0}
+  .objopt b{display:block;font-size:14.5px}
+  .objopt small{display:block;color:var(--dim);font-size:12.5px;line-height:1.45;margin-top:3px}
+  .objopt .oq{display:block;color:var(--cali);font-size:12px;margin-top:5px;font-weight:700}
+  .spark{display:block;width:100%;height:54px;margin-top:10px}
+  .objtag{display:inline-block;background:#1b1630;border:1px solid #3b3160;color:var(--cali);
+    border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700}
+
+  /* ───── rendu de séance : dictée + ressenti ───── */
+  .xact{display:flex;gap:8px;margin:12px 0 10px}
+  .xact button{flex:1;background:var(--bg3);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+    padding:10px 6px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .xact button.dict{background:#1b1630;border-color:#3b3160;color:var(--cali)}
+  .xact button:disabled{opacity:.4}
+  .feel{margin-top:10px}
+  .feel .fq{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px}
+  .feel .fr{display:flex;gap:6px}
+  .feel .fr button{flex:1;background:var(--bg3);border:1px solid var(--line);color:var(--dim);border-radius:10px;
+    padding:8px 2px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3}
+  .feel .fr button i{display:block;font-size:17px;font-style:normal;margin-bottom:2px}
+  .feel .fr button.on{background:#1b1630;border-color:var(--cali);color:var(--txt)}
+  .feelnote{color:var(--dim);font-size:12px;line-height:1.45;margin-top:7px}
+
+  /* ───── la dictée ───── */
+  .dicbox{text-align:center;padding:6px 0 10px}
+  .micbtn{width:112px;height:112px;border-radius:50%;border:2px solid #3b3160;background:#1b1630;color:var(--cali);
+    font-size:42px;cursor:pointer;margin:6px auto 0;display:block}
+  .micbtn.live{border-color:var(--boxe);color:var(--boxe);animation:pulse 1.1s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,92,108,.45)}70%{box-shadow:0 0 0 22px rgba(255,92,108,0)}100%{box-shadow:0 0 0 0 rgba(255,92,108,0)}}
+  .heard{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px;
+    font-size:14px;min-height:42px;text-align:left;line-height:1.45}
+  .heard.empty{color:var(--dim)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .repchip{background:var(--bg2);border:1px solid var(--cali);border-radius:12px;padding:8px 6px;min-width:66px;
+    color:var(--txt);font:inherit;cursor:pointer;text-align:center}
+  .repchip b{display:block;font-size:19px;font-weight:800}
+  .repchip small{display:block;color:var(--dim);font-size:10px}
+  .dicex{text-align:left;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    margin-top:10px;color:var(--dim);font-size:12.5px;line-height:1.55}
+  .dicex b{color:var(--txt);display:block;margin-bottom:4px;font-size:13px}
+  .dicex span{color:var(--cali);font-weight:700}
+  .dicrow{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);
+    border-radius:10px;padding:9px 11px;margin-top:7px;text-align:left}
+  .dicrow .dn{flex:1;font-size:13.5px;font-weight:700}
+  .dicrow .dv{color:var(--cali);font-size:13.5px;font-weight:800}
+  .dicrow.skip{opacity:.45}
 </style>
 </head>
 <body>
@@ -1144,7 +1200,7 @@ const LIB_TPL=[
 ];
 function mesS(){ if(!S.mesSeances) S.mesSeances=[]; return S.mesSeances; }
 function libEntry(id,sets){ const e=libEx(id);
-  return {ex:e.nom, zone:e.zone, fig:e.fig, u:e.u||'reps', n:sets||e.sets, min:e.min, max:e.max, rest:e.rest, cue:e.cue, why:e.why, prog:e.prog, ps:!!e.ps, lib:id}; }
+  return objMod({ex:e.nom, zone:e.zone, fig:e.fig, u:e.u||'reps', n:sets||e.sets, min:e.min, max:e.max, rest:e.rest, cue:e.cue, why:e.why, prog:e.prog, ps:!!e.ps, lib:id}); }
 function startLibre(sess){
   if(S.curWk){ goSess(); return; }
   const info=dayInfo();
@@ -1239,11 +1295,11 @@ function fmtRest(s){ return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'
 function trackOfBloc(b){ if(b.t==='pullB') return cali().barre?'tractions':'tirage'; return b.t; }
 function caliEntry(b){
   if(b.acc){ const a=ACC[b.acc];
-    return {ex:a.nom, zone:a.zone, fig:a.fig, u:'reps', n:a.sets, min:a.min, max:a.max, rest:a.rest, cue:a.cue, why:a.why, prog:a.prog, ps:!!a.ps, opt:!!b.opt, acc:b.acc}; }
+    return objMod({ex:a.nom, zone:a.zone, fig:a.fig, u:'reps', n:a.sets, min:a.min, max:a.max, rest:a.rest, cue:a.cue, why:a.why, prog:a.prog, ps:!!a.ps, opt:!!b.opt, acc:b.acc}); }
   const tk=trackOfBloc(b), T=TRACKS[tk], i=lvOf(tk), L=T.lv[i];
-  return {ex:L.nom, zone:T.zone, fig:L.fig, u:L.u||'reps', track:tk, lvl:i, nlv:T.lv.length,
+  return objMod({ex:L.nom, zone:T.zone, fig:L.fig, u:L.u||'reps', track:tk, lvl:i, nlv:T.lv.length,
     n:b.light?3:L.sets, min:L.min, max:L.max, rest:b.light?90:L.rest, cue:L.cue, why:T.why, ps:!!L.ps,
-    light:!!b.light, opt:!!b.opt, next:T.lv[i+1]?T.lv[i+1].nom:null};
+    light:!!b.light, opt:!!b.opt, next:T.lv[i+1]?T.lv[i+1].nom:null});
 }
 
 /* ---- le rythme : un jour sur deux ----
@@ -1361,7 +1417,7 @@ function suggestNow(day,cr){ const todo=day.items.filter(it=>!planDone(it.id)); 
     if(!best||r>best.rank) best={it:it,rank:r}; }); return best; }
 
 /* ---------------- état ---------------- */
-const DEFAULT={ mobLog:[], workoutLog:[], journal:[], boxeLog:[], floorTests:[], planDone:{}, prReps:{}, curWk:null, restDur:90, bx:{sac:null,fmt:"pro"} };
+const DEFAULT={ mobLog:[], workoutLog:[], journal:[], boxeLog:[], floorTests:[], planDone:{}, prReps:{}, curWk:null, restDur:90, bx:{sac:null,fmt:"pro"}, prof:{obj:'mixte',poids:[],taille:null} };
 let S=load();
 function load(){ try{ return Object.assign({},DEFAULT,JSON.parse(localStorage.getItem('forge_v2')||'{}')); }catch(e){ return {...DEFAULT}; } }
 function save(){ S.mod=Date.now(); localStorage.setItem('forge_v2',JSON.stringify(S)); if(window.AppsSync) AppsSync.soon(); }
@@ -1529,7 +1585,8 @@ function renderSess(){
   if(S.curWk){ renderWkSession(); return; }
   const C=cali();
   main.insertAdjacentHTML('beforeend',`<h1 class="page">Calisthénie</h1>
-    <p class="sub" style="margin-bottom:4px">Objectifs : <b style="color:var(--txt)">des HSPU solides</b>, à terme <b style="color:var(--txt)">les pompes sans les pieds</b>, et des <b style="color:var(--txt)">pecs et des épaules</b> qui grossissent. Calisthénie un jour sur deux (A et B en alternance), boxe et étirements les autres jours : une séance chaque jour. Chaque mouvement a ses niveaux : quand toutes tes séries atteignent le haut de la fourchette, tu montes.</p>`);
+    <p class="sub" style="margin-bottom:4px">Cap : <b style="color:var(--txt)">des HSPU solides</b>, à terme <b style="color:var(--txt)">les pompes sans les pieds</b>, et des <b style="color:var(--txt)">pecs et des épaules</b> qui grossissent. Un jour sur deux (A et B en alternance), boxe et étirements les autres jours. Chaque mouvement a ses niveaux : quand toutes tes séries atteignent le haut de la fourchette, tu montes. Ton objectif ci-dessous règle la dose — séries, reps, repos.</p>`);
+  main.appendChild(profCard());
 
   if(!C.placed){
     main.insertAdjacentHTML('beforeend',`<div class="card nextcard" style="margin-top:12px"><div class="nowlab">Première étape</div>
@@ -1667,6 +1724,8 @@ function renderWkSession(){
   clearInterval(wkChrono); const c=S.curWk;
   main.insertAdjacentHTML('beforeend',`<div class="sesshead"><b>${c.nom}</b><span class="chrono" id="chrono"></span></div>
     <p class="sub" style="margin-bottom:12px">${c.cali||c.libre?'Valide chaque série (✓) : le repos démarre tout seul. Pour une tenue, ⏱ lance un chrono : 10 s pour te mettre en place, puis il compte jusqu\'à ce que tu lâches.':'Valide chaque série (✓) : elle se verrouille et le repos démarre tout seul.'}</p>`);
+  main.insertAdjacentHTML('beforeend',`<div class="xact" style="margin:0 0 12px"><button class="dict" id="dicTout">🎤 Dicter toute la séance</button></div>`);
+  main.querySelector('#dicTout').onclick=()=>openDicteeTout();
   if(c.warm&&c.warm.length) main.insertAdjacentHTML('beforeend',`<div class="warm"><b>🔥 Échauffement ${c.cali?'poignets & épaules (6–8 min)':c.libre?'épaules (4–5 min)':'(2–3 min)'}</b><ul>${c.warm.map(x=>`<li>${x}</li>`).join('')}</ul></div>`);
   main.insertAdjacentHTML('beforeend','<div id="body"></div>');
   const ch=main.querySelector('#chrono'); const t=()=>{ ch.textContent=Math.floor((Date.now()-c.start)/60000)+' min'; }; t(); wkChrono=setInterval(t,15000);
@@ -1687,17 +1746,26 @@ function renderWkSession(){
         <div class="progn">↗ <b>${en.light?'Léger :':'Pour monter :'}</b> ${progTxt}</div>
         ${reached?(en.next?'<div class="ok">🎯 Objectif du niveau atteint — je te proposerai de monter à la fin.</div>':'<div class="ok">🎯 Objectif atteint au dernier niveau. Bravo.</div>'):''}
         <div class="last">${lp?`Dernière fois : <b>${lp.sets.map(s=>s.reps).join(' · ')} ${u}</b> — fais au moins autant.`:'Premier passage : pose ta référence.'}</div>
-        <div class="sets"></div><button class="addset">+ série</button>`;
+        <div class="xact"><button class="dict">🎤 Dicter mes séries</button><button class="same">↺ Comme la dernière fois</button></div>
+        <div class="sets"></div><button class="addset">+ série</button><div class="feel"></div>`;
     } else {
       d.innerHTML=`<div class="xh"><b>${en.ex}</b><span class="zone">${en.zone}</span></div>
         <div class="presc">${en.sets.length} × ${en.rep} · tempo ${en.tempo} · repos ${en.rest}s · RPE ${en.rpe}</div>
         <div class="tip">${en.tip}</div>
         <div class="progn">↗ <b>Progresser :</b> ${en.prog}</div>
         <div class="last">${lp?`Dernière fois : <b>${lp.sets.map(s=>s.reps).join(' · ')} reps</b> — bats ça.`:'Premier passage : pose ta référence.'}</div>
-        <div class="sets"></div><button class="addset">+ série</button>`;
+        <div class="xact"><button class="dict">🎤 Dicter mes séries</button><button class="same">↺ Comme la dernière fois</button></div>
+        <div class="sets"></div><button class="addset">+ série</button><div class="feel"></div>`;
     }
     const sd=d.querySelector('.sets');
     en.sets.forEach((st,si)=>sd.appendChild(wkSetRow(en,st,si)));
+    d.querySelector('.dict').onclick=()=>openDictee(en);
+    const sameB=d.querySelector('.same');
+    if(lp) sameB.onclick=()=>sameAsLast(en,lp); else { sameB.disabled=true; sameB.textContent='↺ pas d\'historique'; }
+    const fl=d.querySelector('.feel');
+    const paintFeel=()=>{ fl.innerHTML=feelHtml(en);
+      fl.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ en.feel=en.feel===b.dataset.f?null:b.dataset.f; save(); paintFeel(); }); };
+    paintFeel();
     d.querySelector('.addset').onclick=()=>{ const p=en.sets[en.sets.length-1]; en.sets.push({reps:p?p.reps:(en.min||10),done:false}); save(); keepScroll(); };
     body.appendChild(d);
   });
@@ -1757,7 +1825,8 @@ function holdTimer(en,st,si){
 function finishWorkout(){
   const c=S.curWk;
   const entries=c.entries.map(en=>{ const o={ex:en.ex,zone:en.zone,sets:en.sets.filter(s=>s.done).map(s=>({reps:s.reps}))};
-    if(en.u) o.u=en.u; if(en.track){ o.track=en.track; o.lvl=en.lvl; } if(en.light) o.light=true; return o; }).filter(en=>en.sets.length);
+    if(en.u) o.u=en.u; if(en.track){ o.track=en.track; o.lvl=en.lvl; } if(en.light) o.light=true;
+    if(en.feel) o.feel=en.feel; return o; }).filter(en=>en.sets.length);
   if(!entries.length) return toast('Valide au moins une série (✓) avant de terminer.');
   const dur=Math.max(1,Math.round((Date.now()-c.start)/60000)); const newPR=[];
   /* niveaux : toutes les séries prescrites au plafond → on propose de monter ;
@@ -1769,7 +1838,9 @@ function finishWorkout(){
     else if(d.length>=2&&d.every(s=>s.reps<en.min)&&en.lvl>0) downs.push(en); });
   entries.forEach(en=>{ if(en.light) return; const best=Math.max(...en.sets.map(s=>s.reps)); const old=S.prReps[en.ex];
     if(best>0 && (!old||best>old.reps)){ S.prReps[en.ex]={reps:best,date:todayStr(),u:en.u||'reps'}; newPR.push(en.ex); } });
+  const ton=tonnage(entries);
   const log={id:Date.now(),date:todayStr(),nom:c.nom,dur,entries}; if(c.cali) log.cali=c.cali; if(c.libre) log.libre=c.libre;
+  if(ton) log.ton=Math.round(ton); log.obj=prof().obj;
   S.workoutLog.push(log);
   if(c.planId) markPlan(c.planId); if(c.cali||c.libre) markPlan('cali');
   const repE=entries.filter(e=>e.u!=='s'), secE=entries.filter(e=>e.u==='s');
@@ -1781,6 +1852,8 @@ function finishWorkout(){
     inner.insertAdjacentHTML('beforeend',`<div style="text-align:center;padding:8px 0">
       <div style="font-size:54px">${c.cali?CALI_SESS[c.cali].emoji:c.libre?'🧩':'💪'}</div><div style="font-size:22px;font-weight:800;margin:6px 0">${c.nom}</div>
       <p class="sub">${dur} min · ${totSets} séries${totReps?' · '+totReps+' répétitions':''}${totSec?' · '+(totSec>=60?Math.floor(totSec/60)+' min '+(totSec%60)+' s':totSec+' s')+' de tenues':''}</p>
+      ${ton?`<p class="sub" style="margin-top:4px">💪 <b style="color:var(--txt)">${fmtTon(ton)} déplacés</b> — ton poids du corps multiplié par chaque répétition.</p>`:''}
+      <p class="sub" style="margin-top:4px"><span class="objtag">${OBJ[prof().obj].e} ${OBJ[prof().obj].nom}</span></p>
       ${newPR.length?`<div style="margin-top:14px;background:var(--bg2);border:1px solid var(--acc);border-radius:12px;padding:12px;text-align:left">🏆 <b>Record${newPR.length>1?'s':''} :</b> ${newPR.map(e=>e+' ('+S.prReps[e].reps+unitOf(e)+')').join(' · ')}</div>`:''}
       </div>`);
     if(c.libre) inner.insertAdjacentHTML('beforeend',libreAdapt(c));
@@ -1798,6 +1871,15 @@ function finishWorkout(){
       box.querySelector('[data-a="down"]').onclick=()=>{ setLv(en.track,en.lvl-1,'trop dur'); box.innerHTML=`<b>✓ ${Tk.nom} : retour à « ${pv.nom} »</b><small>On remonte dès que c'est solide.</small>`; };
       box.querySelector('[data-a="keep"]').onclick=()=>{ box.innerHTML=`<b>${Tk.nom} : on garde</b><small>On réessaie à la prochaine séance.</small>`; };
       inner.appendChild(box); });
+    const pds=prof().poids, lastP=pds.length?pds[pds.length-1]:null;
+    if(!lastP||daysBetween(lastP.date,todayStr())>=7){
+      const pb=document.createElement('div'); pb.className='lvup';
+      pb.innerHTML=`<b>⚖️ Ton poids, vite</b><small>${lastP?'Dernière pesée il y a '+daysBetween(lastP.date,todayStr())+' jours ('+lastP.kg+' kg).':'Jamais pesé ici.'} En calisthénie ton poids est ta charge : sans lui je ne peux pas te dire combien de kilos tu déplaces.</small>
+        <div style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="qkg" type="number" inputmode="decimal" step="0.1" placeholder="kg" style="flex:1"><button class="btn cali" id="qok" style="margin-top:0;width:auto;padding:13px 18px">✓</button></div>`;
+      pb.querySelector('#qok').onclick=()=>{ const v=+pb.querySelector('#qkg').value||0;
+        if(v<35||v>250) return toast('Un poids entre 35 et 250 kg.');
+        addPoids(Math.round(v*10)/10); pb.innerHTML='<b>✓ '+poidsAct()+' kg enregistrés</b><small>Je ne regarde que la tendance sur 2 à 3 semaines.</small>'; };
+      inner.appendChild(pb); }
     inner.insertAdjacentHTML('beforeend',`<p class="sub" style="text-align:center;margin-top:14px">${c.cali?'Prochaine séance : après-demain, séance '+(c.cali==='A'?'B — HSPU':'A — Planche')+'. ':c.libre?'Demain : récup. Après-demain : séance '+nextType()+'. ':''}${dayStreak()} jour(s) d'affilée 🔥</p>`);
     const ok=document.createElement('button'); ok.className='btn'; ok.textContent='OK'; ok.onclick=()=>{ close(); render(); }; inner.appendChild(ok);
   });
@@ -2802,6 +2884,353 @@ function sparkline(vals,fmn,fmx){ const w=320,h=110,pad=14;
 /* ================================================================ OVERLAY + utils */
 const overlay=document.getElementById('overlay'), overlayInner=document.getElementById('overlayInner');
 function closeOverlay(){ overlay.classList.remove('open'); }
+/* ═══════════════════════════════════════════════════════════════════
+   👤 PROFIL — objectif, taille, poids
+   L'objectif ne change pas les exercices, il change la DOSE : nombre de
+   séries, fourchette de reps, temps de repos. Le poids sert à deux choses
+   honnêtes : les kilos réellement déplacés (tonnage d'une séance) et la
+   courbe de poids. La taille ne sert qu'à l'IMC et à un rappel de leviers.
+   ═══════════════════════════════════════════════════════════════════ */
+const OBJ={
+ mixte:{e:'⚖️',nom:'Les deux — skill et muscle',
+  det:"Ce que fait l'app par défaut : les mouvements durs (ATR, planche, HSPU, dips) pour le skill, les élastiques pour le volume. Rien n'est modifié.",
+  q:'Prescriptions d\'origine',
+  mod:null},
+ skill:{e:'🤸',nom:'Skill — HSPU, planche, équilibre',
+  det:"Le mouvement avant le muscle. Des séries courtes et nombreuses, loin de l'échec, avec des repos longs : l'équilibre et les tenues bras tendus s'apprennent quand le système nerveux est frais, pas quand il est cuit. Le plafond de reps baisse sur les progressions : tu passes à la variante plus dure au lieu d'empiler les répétitions.",
+  q:'progressions : +1 série, repos +25 %, plafond de reps −15 % · accessoires inchangés',
+  mod:e=>e.track?({ n:e.n+1, rest:rRest(e.rest*1.25),
+                    max:e.u==='s'?e.max:Math.max((e.min||1)+1,Math.round(e.max*0.85)) })
+                :({ rest:rRest(e.rest*1.1) })},
+ muscle:{e:'🛡️',nom:'Masse — pecs, épaules, bras',
+  det:"Le muscle grossit avec du volume près de l'échec et des repos courts. Les accessoires à l'élastique (écarté, latérales, curl) ne sont plus facultatifs : ce sont eux qui font le volume que les mouvements durs ne peuvent pas donner. Les progressions, elles, gardent leurs repos longs — raccourcir le repos avant un ATR ne fait que salir la technique.",
+  q:'accessoires : +1 série, +25 % de reps, repos −25 %, plus rien de « si tu as le temps » · progressions inchangées',
+  mod:e=>e.track?null:({ rest:Math.max(45,rRest(e.rest*0.75)), n:e.n+1, opt:false,
+                         max:e.u==='s'?e.max:Math.round(e.max*1.25) })},
+ force:{e:'🏋️',nom:'Force pure',
+  det:"Peu de reps, lourd pour toi, repos longs. Au poids du corps « lourd » veut dire une variante plus dure : la fourchette descend, donc tu changes de niveau plus vite au lieu d'empiler les répétitions. Les accessoires gardent leurs reps, ils ne sont pas là pour ça.",
+  q:'progressions : fourchette −30 %, repos +50 % · accessoires : repos +20 %',
+  mod:e=>!e.track?({rest:rRest(e.rest*1.2)})
+        :e.u==='s'?({rest:rRest(e.rest*1.5)})
+        :({ rest:rRest(e.rest*1.5), min:Math.max(3,Math.round(e.min*0.7)), max:Math.max(5,Math.round(e.max*0.7)) })},
+ secher:{e:'🔥',nom:'Sécher sans perdre de muscle',
+  det:"On ne perd pas de gras en salle, on le perd à table : ici la seule chose qui change est la densité. Repos courts sur tout ce qui n'est pas une tenue technique, séance plus ramassée, et surtout on garde les fourchettes — c'est le fait de garder ses charges qui protège le muscle quand tu manges moins.",
+  q:'repos −30 % (sauf les tenues : ATR, planche, hollow) · fourchettes inchangées',
+  mod:e=>e.u==='s'&&e.track?null:({ rest:Math.max(40,rRest(e.rest*0.7)) })}
+};
+const rRest=x=>x>=75?Math.round(x/15)*15:Math.round(x/5)*5;
+function prof(){ if(!S.prof) S.prof={};
+  const P=S.prof; if(!P.obj) P.obj='mixte'; if(!P.poids) P.poids=[]; if(P.taille==null) P.taille=null;
+  if(!OBJ[P.obj]) P.obj='mixte'; return P; }
+function objMod(e){ const o=OBJ[prof().obj]; if(!o||!o.mod) return e;
+  const d=o.mod(e)||{}; const r={...e,...d};
+  if(r.min!=null&&r.max!=null&&r.max<r.min) r.max=r.min;
+  r.n=Math.max(1,Math.min(10,r.n)); r.objAdj=prof().obj; return r; }
+function poidsAct(){ const p=prof().poids; return p.length?p[p.length-1].kg:null; }
+function addPoids(kg){ const P=prof().poids, t=todayStr();
+  const i=P.findIndex(x=>x.date===t); if(i>=0) P[i].kg=kg; else P.push({date:t,kg});
+  P.sort((a,b)=>a.date<b.date?-1:1); save(); }
+function poidsDelta(j){ const P=prof().poids; if(P.length<2) return null;
+  const lim=shiftDay(todayStr(),-j); const old=P.filter(x=>x.date<=lim).pop()||P[0];
+  const cur=P[P.length-1]; if(old===cur) return null;
+  return {kg:+(cur.kg-old.kg).toFixed(1), jours:daysBetween(old.date,cur.date)}; }
+/* fraction du poids du corps réellement déplacée — ordres de grandeur mesurés
+   sur plaque de force dans la littérature, pas une précision au kilo près. */
+const FRAC=[
+ [/traction|pull.?up|muscle.?up/,0.95],[/dips?/,0.95],[/hspu|appui renverse|sur la tete|poirier/,0.9],
+ [/atr|equilibre|handstand/,0.9],[/pike|pseudo|ppu/,0.7],
+ [/pompe.*(inclin|chaise|table|mur)|genoux/,0.5],[/pompe|push.?up|diamant|archer/,0.65],
+ [/row|tirage sous|table/,0.55],[/squat|fente|mollet|jambe/,0.7],
+ [/planche|hollow|gainage|l.?sit|abdo|releve/,0.55]
+];
+function fracOf(nom){ const n=normTxt(nom); if(/elastique|band/.test(n)) return 0;
+  for(const [re,f] of FRAC) if(re.test(n)) return f; return 0; }
+function kgOf(nom){ const p=poidsAct(); if(!p) return 0; return Math.round(p*fracOf(nom)); }
+function tonnage(entries){ const p=poidsAct(); if(!p) return 0;
+  return entries.reduce((a,e)=>{ if(e.u==='s') return a;
+    const kg=p*fracOf(e.ex); return a+kg*e.sets.reduce((x,s)=>x+(s.reps||0),0); },0); }
+function fmtTon(kg){ return kg>=1000?(kg/1000).toFixed(1).replace('.',',')+' t':Math.round(kg)+' kg'; }
+
+function sparkPoids(){ const P=prof().poids; if(P.length<2) return '';
+  const pts=P.slice(-40), ks=pts.map(x=>x.kg);
+  const lo=Math.min(...ks)-.4, hi=Math.max(...ks)+.4, W=300, H=54;
+  const x=i=>pts.length>1?(i/(pts.length-1))*(W-8)+4:W/2, y=k=>H-6-((k-lo)/(hi-lo||1))*(H-14);
+  const d=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.kg).toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d}" fill="none" stroke="var(--cali)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.kg).toFixed(1)}" r="${i===pts.length-1?3.5:2}" fill="var(--cali)"/>`).join('')}
+    </svg><div class="sub" style="display:flex;justify-content:space-between;font-size:11px"><span>${frDate(pts[0].date)} · ${pts[0].kg} kg</span><span>${pts[pts.length-1].kg} kg</span></div>`; }
+
+function openProfil(after){
+  openCustom('Mon profil',(inner,close)=>{
+    const P=prof();
+    function paint(){
+      const kg=poidsAct(), d30=poidsDelta(30), imc=(kg&&P.taille)?kg/Math.pow(P.taille/100,2):null;
+      inner.querySelector('#pf').innerHTML=`
+        <div class="cat" style="margin-top:4px">Mon objectif du moment</div>
+        <p class="sub" style="margin-bottom:10px">Il ne change pas tes exercices : il change la dose — séries, reps, repos. Tu peux le changer quand tu veux, les niveaux ne bougent pas.</p>
+        ${Object.keys(OBJ).map(k=>{ const o=OBJ[k]; return `<div class="objopt ${P.obj===k?'on':''}" data-obj="${k}">
+          <span class="oe">${o.e}</span><div><b>${o.nom}</b><small>${o.det}</small><span class="oq">${P.obj===k?'✓ appliqué : ':''}${o.q}</span></div></div>`; }).join('')}
+        <div class="cat" style="margin-top:18px">Taille et poids</div>
+        <div class="row2" style="display:flex;gap:10px">
+          <div style="flex:1"><label class="fl" style="margin-top:0">Taille (cm)</label><input id="pTaille" class="inp" type="number" inputmode="numeric" value="${P.taille||''}" placeholder="178"></div>
+          <div style="flex:1"><label class="fl" style="margin-top:0">Poids du jour (kg)</label><input id="pPoids" class="inp" type="number" inputmode="decimal" step="0.1" value="${kg||''}" placeholder="72"></div>
+        </div>
+        <button class="btn ghost" id="pSave" style="margin-top:10px">💾 Enregistrer</button>
+        ${kg?`<div class="profgrid" style="margin-top:14px">
+          <div><b>${kg} kg</b><small>poids actuel</small></div>
+          <div><b>${d30?(d30.kg>0?'+':'')+String(d30.kg).replace('.',',')+' kg':'—'}</b><small>${d30?'sur '+d30.jours+' j':'pas encore d\'historique'}</small></div>
+          <div><b>${imc?imc.toFixed(1).replace('.',','):'—'}</b><small>IMC${imc?'':' (taille ?)'}</small></div></div>`:''}
+        ${sparkPoids()}
+        ${kg?`<div class="card" style="margin-top:14px"><b style="font-size:14px">Ce que tu déplaces vraiment</b>
+          <p class="sub" style="margin-top:4px">Ordres de grandeur : la part du corps que chaque mouvement soulève.</p>
+          ${[['Pompe','pompe'],['Dips','dips'],['HSPU','hspu'],['Traction','traction'],['Row sous la table','row table']]
+            .map(([lab,key])=>`<div class="dicrow"><span class="dn">${lab}</span><span class="dv">≈ ${Math.round(kg*fracOf(key))} kg</span></div>`).join('')}
+          <p class="sub" style="margin-top:10px">C'est pour ça qu'une pompe lestée n'a pas d'intérêt tant que le HSPU n'est pas là : passer à l'appui renversé fait sauter la charge de ${Math.round(kg*0.65)} à ${Math.round(kg*0.9)} kg sans aucun matériel.</p></div>`:''}
+        <div class="card" style="margin-top:12px"><b style="font-size:14px">🧭 Honnête sur ces deux chiffres</b>
+          <p class="sub" style="margin-top:5px">La <b style="color:var(--txt)">taille</b> ne sert à aucune prescription : elle donne l'IMC, et un rappel utile — des bras et des jambes longs rallongent les leviers, donc la planche et le L-sit sont mécaniquement plus durs à taille égale de muscle. Ce n'est pas un retard, c'est de la physique.</p>
+          <p class="sub" style="margin-top:7px">Le <b style="color:var(--txt)">poids</b> compte double en calisthénie : c'est ta charge. 2 kg de gras en moins, ce sont 2 kg de moins à chaque traction. Pèse-toi le matin à jeun, et ne regarde que la tendance sur 2 à 3 semaines : un jour isolé ne veut rien dire (sel, glycogène, digestion font bouger le chiffre d'un kilo ou deux).</p></div>`;
+      inner.querySelectorAll('[data-obj]').forEach(o=>o.onclick=()=>{ P.obj=o.dataset.obj; save();
+        const y=overlay.scrollTop; paint(); overlay.scrollTop=y; toast(OBJ[P.obj].e+' Objectif : '+OBJ[P.obj].nom); });
+      inner.querySelector('#pSave').onclick=()=>{
+        const t=+inner.querySelector('#pTaille').value||0, pp=+inner.querySelector('#pPoids').value||0;
+        if(t>=120&&t<=230) P.taille=Math.round(t);
+        if(pp>=35&&pp<=250) addPoids(Math.round(pp*10)/10);
+        save(); const y=overlay.scrollTop; paint(); overlay.scrollTop=y; toast('👤 Profil enregistré'); };
+    }
+    inner.insertAdjacentHTML('beforeend','<div id="pf" style="padding-bottom:30px"></div>'); paint();
+    const ok=document.createElement('button'); ok.className='btn'; ok.textContent='OK';
+    ok.onclick=()=>{ close(); if(after) after(); else render(); }; inner.appendChild(ok);
+  });
+}
+function profCard(){
+  const P=prof(), o=OBJ[P.obj], kg=poidsAct(), d=poidsDelta(21);
+  const c=document.createElement('div'); c.className='card profcard';
+  c.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">${o.e}</span>
+    <div style="flex:1"><b style="font-size:15px">${o.nom}</b><small style="display:block;color:var(--dim);font-size:12px;margin-top:2px">${o.q}</small></div></div>
+    ${kg?`<div class="profgrid"><div><b>${kg} kg</b><small>à déplacer</small></div>
+      <div><b>${d?(d.kg>0?'+':'')+String(d.kg).replace('.',',')+' kg':'—'}</b><small>${d?d.jours+' derniers jours':'pèse-toi 2 fois'}</small></div>
+      <div><b>${Math.round(kg*0.9)} kg</b><small>sur un HSPU</small></div></div>`
+    :`<p class="sub" style="margin-top:9px">Ni taille ni poids enregistrés. En calisthénie ton poids <b style="color:var(--txt)">est</b> ta charge : sans lui, l'app ne peut pas te dire combien de kilos tu as déplacés dans une séance.</p>`}
+    <button class="btn ghost" id="goProf">${kg?'👤 Objectif, taille, poids':'👤 Renseigner mon profil'}</button>`;
+  c.querySelector('#goProf').onclick=()=>openProfil();
+  return c;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🎤 LA DICTÉE — tu dis tes séries à voix haute, l'app les écrit
+   Parsing français : « douze dix huit », « 3 fois 12 », « quatre séries
+   de huit », « quarante cinq secondes », « une minute trente », et le
+   ressenti (« facile », « dur », « à l'échec »).
+   Le piège : « dix huit » = 18 ou bien 10 puis 8 ? On énumère les deux
+   lectures et on garde celle qui colle à la fourchette de l'exercice, au
+   nombre de séries attendu, et à une série qui décroît (le cas normal).
+   Tout est éditable avant d'enregistrer : la voix propose, tu valides.
+   ═══════════════════════════════════════════════════════════════════ */
+const NUMW={zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,
+ onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,vingts:20,trente:30,
+ quarante:40,cinquante:50,soixante:60,cent:100,cents:100};
+const FEEL={facile:{e:'😌',n:'Facile',l:'facile'},ok:{e:'💪',n:'Ça passe',l:'ça passe'},
+ dur:{e:'🥵',n:'Dur',l:'dur'},echec:{e:'🔥',n:'À l\'échec',l:'à l\'échec'}};
+const FEELW=[[/echec|craque|casse|plus rien|plus pu|au max|maximum|bloque/,'echec'],
+ [/tres dur|difficile|chaud|limite|serre|galere|dur/,'dur'],
+ [/tres facile|facile|leger|tranquille|rien senti/,'facile'],
+ [/ca passe|correct|propre|nickel|bien|ok|moyen/,'ok']];
+function normTxt(t){ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/(\d)\s*[x×]\s*(\d)/g,'$1 fois $2').replace(/×/g,' fois ')
+  .replace(/\b[x]\b/g,' fois ').replace(/[^a-z0-9]+/g,' ').trim(); }
+function mergeVal(a,b){
+  if(b===100&&a>=1&&a<=9) return a*100;
+  if(a===4&&b===20) return 80;
+  if(a>=10&&a<=90&&a%10===0&&b>=1&&b<=9) return a+b;
+  if((a===60||a===80)&&b>=10&&b<=16) return a+b;
+  return null; }
+function enumNums(vals){ const out=[], seen=new Set();
+  (function rec(i,acc){ if(out.length>400) return;
+    if(i>=vals.length){ const k=acc.join(','); if(!seen.has(k)){ seen.add(k); out.push(acc.slice()); } return; }
+    rec(i+1,acc.concat(vals[i]));
+    if(acc.length){ const m=mergeVal(acc[acc.length-1],vals[i]);
+      if(m!=null) rec(i+1,acc.slice(0,-1).concat(m)); } })(0,[]);
+  return out.length?out:[[]]; }
+/* note de plausibilité d'une lecture. Le score des nombres est une MOYENNE,
+   pas une somme : sinon découper « trente-cinq » en « trente, cinq » rapporte
+   toujours plus de points qu'une lecture juste, simplement parce que ça fait
+   un nombre de plus. Une série qui décroît vaut cher : c'est le cas normal. */
+function scoreSeq(seq,ctx){ if(!seq.length) return -999;
+  const mn=ctx.min||1, mx=ctx.max||30;
+  const lo=Math.max(1,Math.floor(mn*0.4)), hi=Math.ceil(mx*2.2);
+  let vs=0;
+  seq.forEach(v=>{ let k=0; if(v<1) k-=60;
+    k+=(v>=lo&&v<=hi)?12:-12;      /* plausible tout court */
+    k+=(v>=mn&&v<=mx)?12:-6;       /* dans la fourchette de l'exercice */
+    if(v>150) k-=25; vs+=k; });
+  let sc=vs/seq.length;
+  let inc=0; for(let i=1;i<seq.length;i++) if(seq[i]>seq[i-1]) inc++;
+  sc+=inc===0?18:-16*inc;
+  if(ctx.n){ const d=Math.abs(seq.length-ctx.n); sc+=d===0?6:d===1?3:-4*d; }
+  return sc; }
+function bestSeq(vals,ctx){ let b=null,bs=-1e9;
+  enumNums(vals).forEach(s=>{ const v=scoreSeq(s,ctx); if(v>bs){ bs=v; b=s; } });
+  return b||[]; }
+/* lit une phrase → {sets:[n], feel, same, brut} */
+function parseDictee(txt,ctx){
+  ctx=ctx||{}; const n=normTxt(txt), out={sets:[],feel:null,same:false,brut:txt};
+  if(!n) return out;
+  if(/(comme|pareil|idem|meme chose|identique)/.test(n)&&/(derniere|dernier|avant|fois|hier|habitude)/.test(n)) out.same=true;
+  for(const [re,k] of FEELW) if(re.test(n)){ out.feel=k; break; }
+  /* découpage en briques : nombres (chiffres ou mots), « fois », « minute » */
+  const toks=n.split(' '), items=[]; let grp=null;
+  const flush=()=>{ if(grp){ items.push({t:'g',v:grp}); grp=null; } };
+  toks.forEach(w=>{
+    if(/^\d+$/.test(w)){ flush(); items.push({t:'d',v:+w}); return; }
+    if(w==='et'||w==='a') return;                               /* « vingt et un », « à l'échec » */
+    if(NUMW[w]!=null){ (grp=grp||[]).push(NUMW[w]); return; }
+    flush();
+    if(/^(fois|series?|serie|repetitions?|reps?)$/.test(w)) items.push({t:'f',w});
+    else if(/^(minutes?|min|mn)$/.test(w)) items.push({t:'m'});
+    else if(/^(secondes?|sec|s)$/.test(w)) items.push({t:'s'});
+  });
+  flush();
+  /* chaque brique de mots devient le nombre (ou la suite) la plus plausible */
+  const seq=[]; items.forEach(it=>{
+    if(it.t==='d') seq.push({n:it.v});
+    else if(it.t==='g') bestSeq(it.v,ctx).forEach(v=>seq.push({n:v}));
+    else seq.push({k:it.t}); });
+  /* « 3 fois 12 » / « 4 séries de 8 » → 12 12 12 */
+  const res=[];
+  for(let i=0;i<seq.length;i++){
+    const a=seq[i], f=seq[i+1], b=seq[i+2];
+    if(a&&a.n!=null&&f&&f.k==='f'&&b&&b.n!=null){
+      let k=a.n, v=b.n; if(k>8&&v<=8){ const t=k; k=v; v=t; }
+      if(k>=1&&k<=10){ for(let j=0;j<k;j++) res.push(v); i+=2; continue; } }
+    if(a&&a.n!=null&&f&&f.k==='m'){                              /* « une minute trente » */
+      let v=a.n*60; if(b&&b.n!=null&&b.n<60){ v+=b.n; i+=2; } else i+=1;
+      res.push(v); continue; }
+    if(a&&a.n!=null) res.push(a.n);
+  }
+  out.sets=res.filter(v=>v>0&&v<1000).slice(0,10);
+  return out; }
+
+const VX={rec:null,on:false};
+function vxDispo(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+function vxStop(){ try{ VX.rec&&VX.rec.stop(); }catch(e){} VX.rec=null; VX.on=false; }
+function vxStart(onPartial,onFinal,onErr){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition; if(!R){ onErr&&onErr('nodispo'); return false; }
+  vxStop(); let txt='';
+  try{ const r=new R(); VX.rec=r; VX.on=true;
+    r.lang='fr-FR'; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+    r.onresult=ev=>{ let fin='',itm='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript;
+        if(ev.results[i].isFinal) fin+=t+' '; else itm+=t; }
+      if(fin) txt+=fin; onPartial((txt+itm).trim()); };
+    r.onerror=e=>{ VX.on=false; onErr&&onErr(e.error||'erreur'); };
+    r.onend=()=>{ VX.on=false; onFinal((txt||'').trim()); };
+    r.start(); return true;
+  }catch(e){ VX.on=false; onErr&&onErr('start'); return false; } }
+
+/* un écran de dictée pour UN exercice ; réutilisé par la dictée guidée */
+function dicteeUI(inner,en,opt){
+  opt=opt||{}; const ctx={min:en.min,max:en.max,n:en.n,u:en.u};
+  const unit=en.u==='s'?'s':'reps';
+  let heard='', parsed={sets:[],feel:null,same:false}, live=false;
+  const lp=lastWk(en.ex);
+  const box=document.createElement('div'); box.className='dicbox'; inner.appendChild(box);
+  function parse(t){ heard=t; parsed=parseDictee(t,ctx);
+    if(parsed.same&&lp&&!parsed.sets.length) parsed.sets=lp.sets.map(s=>s.reps);
+    paint(); }
+  function paint(){
+    box.innerHTML=`
+      ${opt.pos?`<div class="cat" style="margin:0 0 4px">${opt.pos}</div>`:''}
+      <div style="font-size:17px;font-weight:800">${escapeH(en.ex)}</div>
+      <div class="sub" style="margin-top:2px">Cible ${en.n} × ${en.min}–${en.max} ${unit}${en.ps?' / côté':''}${lp?' · dernière fois '+lp.sets.map(s=>s.reps).join(' · '):''}</div>
+      <button class="micbtn ${live?'live':''}" id="mic" aria-label="Dicter">${live?'■':'🎤'}</button>
+      <div class="sub" style="margin-top:8px">${live?'J\'écoute… parle normalement, puis touche ■':vxDispo()?'Touche le micro et dis tes séries':'La dictée vocale n\'est pas dispo sur ce navigateur — écris-les'}</div>
+      <div class="heard ${heard?'':'empty'}">${heard?'« '+escapeH(heard)+' »':'…'}</div>
+      ${parsed.sets.length?`<div class="chips">${parsed.sets.map((v,i)=>`<button class="repchip" data-i="${i}"><b>${v}</b><small>série ${i+1} · ${unit}</small></button>`).join('')}</div>
+        <p class="sub" style="margin-top:8px">Touche une série pour corriger le chiffre. Laisse vide pour la supprimer.</p>`
+        :'<p class="sub" style="margin-top:10px">Rien de compris pour l\'instant.</p>'}
+      ${parsed.feel?`<p class="sub" style="margin-top:6px">Ressenti entendu : <b style="color:var(--txt)">${FEEL[parsed.feel].e} ${FEEL[parsed.feel].n}</b></p>`:''}
+      <label class="fl">Ou écris-le (« 12 10 8 », « 3x12 »)</label>
+      <input class="inp" id="dtxt" value="${String(heard).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}" placeholder="12 10 8, dur">
+      <div class="dicex"><b>Ce que tu peux dire</b>
+        <span>« douze, dix, huit »</span> → trois séries<br>
+        <span>« trois fois douze »</span> ou « quatre séries de huit »<br>
+        <span>« quarante cinq secondes »</span>, « une minute trente » pour une tenue<br>
+        <span>« douze, dix, huit, c'était dur »</span> → le ressenti part avec<br>
+        <span>« comme la dernière fois »</span> → recopie ta dernière séance</div>
+      <div class="row2" style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn cali" id="dok" style="margin-top:0" ${parsed.sets.length?'':'disabled'}>✓ Enregistrer${opt.next?' et suivant'  :''}</button>
+        ${opt.skip?'<button class="btn ghost" id="dskip" style="margin-top:0">Passer</button>':''}</div>`;
+    box.querySelector('#mic').onclick=()=>{
+      if(live){ vxStop(); live=false; paint(); return; }
+      if(!vxDispo()) return toast('Pas de dictée vocale ici — écris tes séries juste en dessous');
+      live=true; paint(); if(navigator.vibrate)navigator.vibrate(30);
+      vxStart(t=>{ heard=t; const h=box.querySelector('.heard'); if(h){ h.textContent='« '+t+' »'; h.classList.remove('empty'); } },
+        t=>{ live=false; parse(t||heard); },
+        e=>{ live=false; paint(); toast(e==='not-allowed'?'Micro refusé : autorise-le dans les réglages du site':'Dictée indisponible — écris tes séries'); }); };
+    const ti=box.querySelector('#dtxt');
+    ti.onchange=()=>parse(ti.value);
+    box.querySelectorAll('.repchip').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i, v=prompt('Série '+(i+1)+' — combien de '+unit+' ? (vide = supprimer)', parsed.sets[i]);
+      if(v===null) return; const k=parseInt(v,10);
+      if(!v.trim()||isNaN(k)||k<=0) parsed.sets.splice(i,1); else parsed.sets[i]=k; paint(); });
+    const ok=box.querySelector('#dok'); if(ok) ok.onclick=()=>opt.onOk(parsed);
+    const sk=box.querySelector('#dskip'); if(sk) sk.onclick=()=>opt.onSkip&&opt.onSkip();
+  }
+  paint(); return {paint};
+}
+function applyDictee(en,p){
+  en.sets=p.sets.map(v=>({reps:v,done:true}));
+  if(p.feel) en.feel=p.feel; save(); }
+function openDictee(en){
+  openCustom('Dicter mes séries',(inner,close)=>{
+    overlayInner.querySelector('.back').onclick=()=>{ vxStop(); close(); };
+    dicteeUI(inner,en,{onOk:p=>{ applyDictee(en,p); vxStop(); close();
+      toast('🎤 '+en.ex+' : '+p.sets.join(' · ')+(en.u==='s'?' s':' reps')); keepScroll(); }});
+  });
+}
+function openDicteeTout(){
+  const c=S.curWk; if(!c) return;
+  const list=c.entries; let i=0;
+  openCustom('Dicter la séance',(inner,close)=>{
+    overlayInner.querySelector('.back').onclick=()=>{ vxStop(); close(); keepScroll(); };
+    const wrap=document.createElement('div'); inner.appendChild(wrap);
+    function step(){
+      vxStop(); wrap.innerHTML='';
+      if(i>=list.length){
+        wrap.innerHTML=`<div class="dicbox"><div style="font-size:46px">🎤</div>
+          <div style="font-size:18px;font-weight:800;margin-top:6px">Séance dictée</div>
+          <p class="sub" style="margin-top:6px">${list.filter(e=>e.sets.some(s=>s.done)).length} exercices remplis. Vérifie la liste, puis termine la séance.</p>
+          ${list.map(e=>{ const d=e.sets.filter(s=>s.done); return `<div class="dicrow ${d.length?'':'skip'}"><span class="dn">${escapeH(e.ex)}</span><span class="dv">${d.length?d.map(s=>s.reps).join(' · ')+(e.u==='s'?' s':''):'—'}</span></div>`; }).join('')}</div>`;
+        const b=document.createElement('button'); b.className='btn'; b.textContent='✓ Revenir à la séance';
+        b.onclick=()=>{ close(); keepScroll(); }; wrap.appendChild(b); return; }
+      const en=list[i];
+      dicteeUI(wrap,en,{pos:'Exercice '+(i+1)+'/'+list.length, next:i<list.length-1, skip:true,
+        onOk:p=>{ applyDictee(en,p); i++; step(); },
+        onSkip:()=>{ i++; step(); }});
+    }
+    step();
+  });
+}
+
+/* ───── ressenti : la question qui vaut mieux qu'un chiffre ───── */
+function feelHtml(en){
+  const d=en.sets.filter(s=>s.done); if(!d.length) return '';
+  return `<div class="fq">La dernière série, c'était comment ?</div><div class="fr">
+    ${Object.keys(FEEL).map(k=>`<button data-f="${k}" class="${en.feel===k?'on':''}"><i>${FEEL[k].e}</i>${FEEL[k].n}</button>`).join('')}</div>
+    ${en.feel?`<div class="feelnote">${feelConseil(en)}</div>`:''}`; }
+function feelConseil(en){
+  const d=en.sets.filter(s=>s.done), top=d.length?Math.max(...d.map(s=>s.reps)):0, u=en.u==='s'?' s':' reps';
+  if(en.feel==='facile') return top>=en.max?'Facile ET au plafond : tu es mûr pour le cran du dessus. Je te le proposerai à la fin.'
+    :'Facile mais sous le plafond ('+top+'/'+en.max+u+') : ajoute des répétitions avant de changer de variante.';
+  if(en.feel==='ok') return 'La bonne zone : dur mais propre. C\'est là qu\'on progresse le plus longtemps sans se blesser.';
+  if(en.feel==='dur') return 'Dur et propre, c\'est parfait pour une dernière série. Si les trois le sont, garde ce niveau une séance de plus.';
+  if(en.feel==='echec') return 'À l\'échec : utile une fois de temps en temps, mauvais en routine — surtout sur poignets et coudes (ATR, planche, HSPU). Arrête-toi une rep avant la prochaine fois.';
+  return ''; }
+function sameAsLast(en,lp){
+  en.sets=lp.sets.map(s=>({reps:s.reps,done:true})); save(); keepScroll();
+  toast('↺ Recopié : '+lp.sets.map(s=>s.reps).join(' · ')+(en.u==='s'?' s':' reps')); }
+
 function openCustom(title,fill){ overlayInner.innerHTML=`<div class="topbar"><button class="back">←</button><b>${title}</b></div>`;
   overlayInner.querySelector('.back').onclick=closeOverlay; overlay.classList.add('open'); overlay.scrollTop=0; fill(overlayInner,closeOverlay); }
 function escapeH(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\n/g,'<br>'); }
