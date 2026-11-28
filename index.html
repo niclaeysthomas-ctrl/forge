@@ -314,6 +314,22 @@
   .lvup .row2{margin-top:10px}
   .lvup .row2 .btn{margin-top:0}
   .lvup.down{border-color:var(--jour)}
+  .lieu{display:flex;gap:8px;margin-top:10px}
+  .lieu button{flex:1;background:var(--bg3);border:1px solid var(--line);color:var(--txt);border-radius:11px;
+    padding:10px 8px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;gap:3px;font-family:inherit}
+  .lieu button .le{font-size:21px;line-height:1}
+  .lieu button.on{border-color:var(--acc);background:#13241f;color:var(--acc)}
+  .wkb{display:flex;gap:6px;margin-top:14px;align-items:flex-end}
+  .wkb .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .wkb .n{font-size:12px;font-weight:800}
+  .wkb .st{width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:92px;gap:2px}
+  .wkb .st i{display:block;border-radius:3px}
+  .wkb .d{font-size:9.5px;color:var(--dim);font-weight:700;white-space:nowrap}
+  .verdict{margin-top:13px;background:var(--bg3);border-left:3px solid var(--acc);border-radius:0 10px 10px 0;
+    padding:11px 13px;font-size:13px;line-height:1.55}
+  .verdict.alert{border-left-color:var(--boxe)}
+  .verdict.wait{border-left-color:var(--dim);color:var(--dim)}
   .tgl{display:flex;align-items:center;gap:12px;cursor:pointer}
   .tgl .sw{width:46px;height:28px;border-radius:14px;background:var(--bg3);border:1px solid var(--line);position:relative;flex-shrink:0;transition:.2s}
   .tgl .sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:.2s}
@@ -1856,6 +1872,7 @@ function finishWorkout(){
       <p class="sub" style="margin-top:4px"><span class="objtag">${OBJ[prof().obj].e} ${OBJ[prof().obj].nom}</span></p>
       ${newPR.length?`<div style="margin-top:14px;background:var(--bg2);border:1px solid var(--acc);border-radius:12px;padding:12px;text-align:left">🏆 <b>Record${newPR.length>1?'s':''} :</b> ${newPR.map(e=>e+' ('+S.prReps[e].reps+unitOf(e)+')').join(' · ')}</div>`:''}
       </div>`);
+    inner.appendChild(lieuBox(log));
     if(c.libre) inner.insertAdjacentHTML('beforeend',libreAdapt(c));
     ups.forEach(en=>{ const Tk=TRACKS[en.track], nx=Tk.lv[en.lvl+1];
       const box=document.createElement('div'); box.className='lvup';
@@ -2773,21 +2790,25 @@ function startBoxe(s, planId=null){
   function finish(){ stopAll(); bell(); setTimeout(bell,340); setTimeout(bell,680);
     const dur=Math.max(1,Math.round((Date.now()-started)/60000));
     const nb=rs.filter(r=>r.t==='sac'||r.t==='ombre'||r.t==='phys').length;
-    let rpe=0;
+    let rpe=0, lieu=null;
     player.innerHTML=`<div class="player"><div class="pdone"><div class="big">🥊</div>
       <div style="font-size:24px;font-weight:800;margin:8px 0">Séance bouclée</div>
       <p class="sub">${s.nom} · ${nb} rounds de travail · ${dur} min</p>
       <p class="sub" style="margin-top:12px">Le round que tu as le moins bien tenu est celui qu'il faut refaire en premier la prochaine fois.</p>
       <div style="text-align:left;margin-top:22px">
         <label class="fl">Intensité ressentie (RPE)</label><div class="rpe" id="bRpe">${[...Array(10)].map((_,i)=>`<i data-v="${i+1}">${i+1}</i>`).join('')}</div>
+        <label class="fl" style="margin-top:14px">Tu étais où ?</label>
+        <div class="lieu" id="bLieu">${Object.keys(LIEUX).map(k=>`<button data-l="${k}"><span class="le">${LIEUX[k].e}</span>${LIEUX[k].nom}</button>`).join('')}</div>
         <label class="fl" style="margin-top:14px">Une note pour toi (facultatif)</label>
         <textarea id="bNote" placeholder="Ce qui a marché, ce qui a coincé, ce que tu retravailles la prochaine fois…"></textarea></div>
       <button class="btn" id="bSave" style="margin-top:16px">Enregistrer la séance</button></div></div>`;
     player.querySelectorAll('#bRpe i').forEach(el=>el.onclick=()=>{ rpe=+el.dataset.v;
       player.querySelectorAll('#bRpe i').forEach(x=>x.classList.toggle('on',+x.dataset.v===rpe)); });
+    player.querySelectorAll('#bLieu [data-l]').forEach(el=>el.onclick=()=>{ lieu=el.dataset.l;
+      player.querySelectorAll('#bLieu [data-l]').forEach(x=>x.classList.toggle('on',x.dataset.l===lieu)); });
     player.querySelector('#bSave').onclick=()=>{
       S.boxeLog=S.boxeLog||[];
-      S.boxeLog.push({id:Date.now(),date:todayStr(),sess:s.id,nom:s.nom,sac:!!s.sac,rounds:nb,dur,rpe,
+      S.boxeLog.push({id:Date.now(),date:todayStr(),sess:s.id,nom:s.nom,sac:!!s.sac,rounds:nb,dur,rpe,...(lieu?{lieu}:{}),
                       note:player.querySelector('#bNote').value.trim()});
       if(planId) markPlan(planId);
       save(); updateHeader(); player.classList.remove('open');
@@ -2829,6 +2850,60 @@ function renderJour(){
 }
 
 /* ================================================================ PROGRÈS */
+/* ═══════════════════════════════════════════════════════════════════
+   📍 DEDANS / DEHORS — où la séance a eu lieu
+   Une seule raison d'exister. La règle de l'arc d'hiver est que la
+   chambre est le DÉFAUT (aucune météo ne peut l'annuler) et que la barre
+   dehors est un BONUS. Ce module vérifie que la règle tient : si les
+   semaines sans sortie perdent du volume, le bonus est redevenu une
+   condition, et le froid est devenu un alibi.
+   L'app ne connaît pas la météo. Elle sait seulement que tu n'es pas
+   sorti — et c'est déjà la seule moitié du problème sur laquelle tu peux agir.
+   ═══════════════════════════════════════════════════════════════════ */
+const LIEUX={ in:{e:'🏠',nom:'Dedans',court:'dedans',col:'var(--cali)'},
+              out:{e:'🌲',nom:'Dehors',court:'dehors',col:'var(--acc)'} };
+/* le bloc à un tap, partagé par le bilan calisthénie et le bilan boxe */
+function lieuBox(log){
+  const b=document.createElement('div'); b.className='lvup';
+  function paint(){
+    b.innerHTML=`<b>📍 Tu étais où ?</b><small>Un tap. C'est le seul moyen de savoir, dans deux mois, si le froid t'a coûté des séances — ou si c'était autre chose. Chambre, salon, appart : c'est « dedans ».</small>
+      <div class="lieu">${Object.keys(LIEUX).map(k=>`<button data-l="${k}" class="${log.lieu===k?'on':''}"><span class="le">${LIEUX[k].e}</span>${LIEUX[k].nom}</button>`).join('')}</div>`;
+    b.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>{
+      log.lieu=el.dataset.l; save(); paint(); toast(LIEUX[log.lieu].e+' Séance notée '+LIEUX[log.lieu].court); });
+  }
+  paint(); return b;
+}
+/* ce qui compte comme « une séance » : calisthénie (guidée ou libre) et boxe.
+   La souplesse et le journal libre ne sont pas dans ce compte — ce n'est pas la même dose. */
+function sessAll(){
+  const a=S.workoutLog.map(w=>({date:w.date,lieu:w.lieu||null}));
+  (S.boxeLog||[]).forEach(b=>a.push({date:b.date,lieu:b.lieu||null}));
+  return a;
+}
+function lundiDe(ds){ const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return d.toISOString().slice(0,10); }
+/* les n dernières semaines, la courante en dernier */
+function semaines(n){
+  const l0=lundiDe(todayStr()), out=[], idx={};
+  for(let i=n-1;i>=0;i--){ const ls=shiftDay(l0,-7*i); idx[ls]=out.length; out.push({lundi:ls,tot:0,in:0,out:0,nd:0}); }
+  sessAll().forEach(x=>{ const i=idx[lundiDe(x.date)]; if(i==null) return;
+    out[i].tot++; if(x.lieu==='in') out[i].in++; else if(x.lieu==='out') out[i].out++; else out[i].nd++; });
+  return out;
+}
+/* le verdict. La semaine courante est exclue : elle n'est pas finie, elle
+   tirerait la moyenne vers le bas et accuserait à tort. */
+function alibi(ws){
+  const f=ws.slice(0,-1).filter(w=>w.in+w.out>0);
+  if(f.length<3) return {w:1,txt:`Il faut <b>trois semaines révolues</b> avec le lieu renseigné pour que ce chiffre dise quoi que ce soit. ${f.length}/3 pour l'instant — continue à taper 🏠 ou 🌲 à la fin de chaque séance.`};
+  const sans=f.filter(w=>w.out===0), avec=f.filter(w=>w.out>0);
+  const moy=a=>Math.round(a.reduce((x,w)=>x+w.tot,0)/a.length*10)/10, f1=x=>String(x).replace('.',',');
+  if(!sans.length) return {txt:`Tu es sorti <b>chaque semaine</b> sur les ${f.length} dernières. Rien à diagnostiquer. Garde quand même une séance de chambre en tête : il y aura une semaine à sept jours de pluie, et c'est là que la règle sert.`};
+  if(!avec.length) return {txt:`Tout dedans sur ${f.length} semaines, à <b>${f1(moy(sans))} séances</b> par semaine. C'est exactement le plan : dehors n'est pas une condition. Quand tu sortiras, ce sera un bonus, pas un péage.`};
+  const ms=moy(sans), ma=moy(avec);
+  if(ms<=ma-0.5) return {a:1,txt:`⚠️ <b>Tu ne remplaces pas.</b> Semaines où tu n'es pas sorti : <b>${f1(ms)} séances</b> en moyenne (${sans.length} semaine${sans.length>1?'s':''}). Semaines où tu es sorti : <b>${f1(ma)}</b> (${avec.length}). Donc quand tu ne vas pas à la barre, tu ne te rabats pas sur la chambre : tu sautes la séance. C'est la définition de l'alibi. L'app ne sait pas s'il pleuvait — ça, c'est à toi de le dire honnêtement.`};
+  if(ms>=ma+0.5) return {txt:`Tes semaines sans sortie font <b>plus</b> de séances que les autres (${f1(ms)} contre ${f1(ma)}). La chambre joue bien son rôle de défaut. Seule question à te poser : est-ce que dehors te coûte du temps plutôt qu'il t'en fait gagner ?`};
+  return {txt:`Volume stable, que tu sortes ou non — ${f1(ms)} contre ${f1(ma)} séances par semaine. Le froid n'est pas ton alibi. C'est tout ce que ce graphique a à prouver, et il le prouve.`};
+}
 function renderProg(){
   main.insertAdjacentHTML('beforeend','<h1 class="page">Progrès</h1>');
   const mobMin=S.mobLog.reduce((a,m)=>a+(m.dur||0),0), wkMin=S.workoutLog.reduce((a,w)=>a+(w.dur||0),0);
@@ -2839,6 +2914,25 @@ function renderProg(){
     <div class="stat"><b>${(S.boxeLog||[]).length}</b><small>séances boxe</small></div>
     <div class="stat"><b>${bxSemaine()}</b><small>rounds de boxe (7 j)</small></div>
     <div class="stat"><b>${Math.round((mobMin+wkMin)/60*10)/10}h</b><small>temps total guidé</small></div></div>`);
+
+  /* 📍 dedans / dehors — la régularité par semaine, et le test de l'alibi météo */
+  { const ws=semaines(8), tot=ws.reduce((a,w)=>a+w.tot,0);
+    const ti=ws.reduce((a,w)=>a+w.in,0), to=ws.reduce((a,w)=>a+w.out,0), tn=ws.reduce((a,w)=>a+w.nd,0);
+    const c=document.createElement('div'); c.className='card'; c.style.marginTop='12px';
+    let h='<b style="font-size:15px">📍 Dedans / dehors</b>';
+    if(!tot) h+='<div class="empty">Aucune séance de calisthénie ni de boxe sur les 8 dernières semaines.<br>Ce graphique se remplit tout seul : à la fin de chaque séance, un tap sur 🏠 ou 🌲.</div>';
+    else {
+      const mx=Math.max(3,...ws.map(w=>w.tot)), H=92, px=v=>v?Math.max(3,Math.round(v/mx*H)):0;
+      h+=`<p class="sub" style="margin-top:4px">Séances par semaine. La cible est <b style="color:var(--txt)">3</b> : en dessous, ce n'est plus de l'entraînement, c'est une visite.</p>
+      <div class="wkb">${ws.map((w,i)=>{ const col=w.tot>=3?'var(--ok)':w.tot?'var(--jour)':'var(--dim)';
+        return `<div class="c"><span class="n" style="color:${col}">${w.tot||'·'}</span>
+          <div class="st">${w.out?`<i style="height:${px(w.out)}px;background:${LIEUX.out.col}"></i>`:''}${w.in?`<i style="height:${px(w.in)}px;background:${LIEUX.in.col}"></i>`:''}${w.nd?`<i style="height:${px(w.nd)}px;background:var(--line)"></i>`:''}</div>
+          <span class="d">${i===ws.length-1?'en cours':w.lundi.slice(8,10)+'/'+w.lundi.slice(5,7)}</span></div>`; }).join('')}</div>
+      <div class="legend"><span><i style="background:${LIEUX.out.col}"></i>Dehors ${to}</span><span><i style="background:${LIEUX.in.col}"></i>Dedans ${ti}</span>${tn?`<span><i style="background:var(--line)"></i>Lieu non noté ${tn}</span>`:''}</div>`;
+      const v=alibi(ws);
+      h+=`<div class="verdict${v.a?' alert':v.w?' wait':''}">${v.txt}</div>`;
+    }
+    c.innerHTML=h; main.appendChild(c); }
 
   /* les niveaux de calisthénie : où tu en es sur la route planche / HSPU */
   { const C=cali(); const lc=document.createElement('div'); lc.className='card'; lc.style.marginTop='12px';

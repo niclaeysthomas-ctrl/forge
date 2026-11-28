@@ -30,7 +30,16 @@
   function unionArr(a, b){
     const m = new Map();
     (a || []).forEach(x => m.set(key(x), x));
-    (b || []).forEach(x => { if(!m.has(key(x))) m.set(key(x), x); });
+    (b || []).forEach(x => {
+      const k = key(x);
+      if(!m.has(k)){ m.set(k, x); return; }
+      /* même entrée des deux côtés : le local gagne champ par champ, mais un
+         champ renseigné d'un seul côté (le lieu tapé sur le téléphone, par
+         exemple) ne se perd pas parce que l'autre appareil ne l'avait pas. */
+      const l = m.get(k), o = { ...x };
+      Object.keys(l).forEach(f => { if(l[f] !== undefined && l[f] !== null) o[f] = l[f]; });
+      m.set(k, o);
+    });
     return [...m.values()].sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')) || ((x.id || 0) - (y.id || 0)));
   }
   /* fusion de deux états FORGE : rien ne se perd */
