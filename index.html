@@ -314,6 +314,10 @@
   .lvup .row2{margin-top:10px}
   .lvup .row2 .btn{margin-top:0}
   .lvup.down{border-color:var(--jour)}
+  #stobar{position:fixed;top:0;left:0;right:0;z-index:999;background:#3a1a20;border-bottom:1px solid var(--boxe);
+    color:#ffdfe4;padding:calc(9px + env(safe-area-inset-top)) 14px 11px;font-size:12.5px;line-height:1.5;
+    max-height:50vh;overflow-y:auto}
+  #stobar b{display:block;font-size:13.5px;color:var(--boxe);margin-bottom:3px}
   .lieu{display:flex;gap:8px;margin-top:10px}
   .lieu button{flex:1;background:var(--bg3);border:1px solid var(--line);color:var(--txt);border-radius:11px;
     padding:10px 8px;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;
@@ -408,6 +412,7 @@
 </style>
 </head>
 <body>
+<div id="stobar" hidden></div>
 <div id="app">
   <header><div class="logo">FOR<span>GE</span></div><div class="badge" id="streakBadge">🔥 0 j</div></header>
   <main id="main"></main>
@@ -1254,7 +1259,7 @@ function openBuilder(src,own){
       const nS=W.ex.reduce((a,x)=>a+(x.n||libEx(x.id).sets),0), nG=new Set(W.ex.map(x=>libEx(x.id).g)).size;
       const estim=Math.round(W.ex.reduce((a,x)=>{ const e=libEx(x.id), n=x.n||e.sets; return a+n*((e.u==='s'?e.max:e.max*3)+e.rest); },0)/60)+8;
       inner.querySelector('#bd').innerHTML=`
-        <label class="fl">Nom</label><input id="bNom" class="inp" value="${escapeH(W.nom)}" maxlength="40">
+        <label class="fl">Nom</label><input id="bNom" class="inp" value="${escA(W.nom)}" maxlength="40">
         <div class="cat" style="margin-top:14px">Ta séance · ${W.ex.length} exercices · ${nS} séries · ~${estim} min</div>
         ${W.ex.length?W.ex.map((x,i)=>{ const e=libEx(x.id), n=x.n||e.sets; return `<div class="bsel"><div class="bt"><b>${i+1}. ${e.nom}</b><small>${e.zone} · ${e.min}–${e.max} ${e.u==='s'?'s':'reps'}</small></div>
           <div class="bn"><button data-a="n-" data-i="${i}">−</button><span>${n} séries</span><button data-a="n+" data-i="${i}">＋</button></div>
@@ -1434,14 +1439,70 @@ function suggestNow(day,cr){ const todo=day.items.filter(it=>!planDone(it.id)); 
 
 /* ---------------- état ---------------- */
 const DEFAULT={ mobLog:[], workoutLog:[], journal:[], boxeLog:[], floorTests:[], planDone:{}, prReps:{}, curWk:null, restDur:90, bx:{sac:null,fmt:"pro"}, prof:{obj:'mixte',poids:[],taille:null} };
+/* ═══════════════════════════════════════════════════════════════════
+   💾 LIRE ET ÉCRIRE SANS JAMAIS PERDRE L'HISTORIQUE
+   Les ~30 apps partagent une seule origine, donc un seul localStorage
+   d'environ 5 Mo. Deux accidents effacent tout, et les deux étaient
+   possibles ici :
+   1. LECTURE — si le JSON est illisible et qu'on sert le profil vierge,
+      le premier save() venu écrase des mois d'historique par du vide.
+      « Jamais utilisé » et « illisible » ne sont donc pas la même chose :
+      dans le second cas on REFUSE d'écrire tant que ce n'est pas réglé.
+   2. ÉCRITURE — setItem lève quand le quota partagé est atteint. Sans
+      try/catch l'exception part dans le vide : la séance a l'air
+      enregistrée et ne l'est pas.
+   Dans les deux cas on le dit à l'écran. On ne fait jamais semblant.
+   ═══════════════════════════════════════════════════════════════════ */
+let stoErr=null;        /* null = tout va bien ; sinon {t:'lire'|'ecrire', msg} */
 let S=load();
-function load(){ try{ return Object.assign({},DEFAULT,JSON.parse(localStorage.getItem('forge_v2')||'{}')); }catch(e){ return {...DEFAULT}; } }
-function save(){ S.mod=Date.now(); localStorage.setItem('forge_v2',JSON.stringify(S)); if(window.AppsSync) AppsSync.soon(); }
+function load(){
+  let raw=null;
+  try{ raw=localStorage.getItem('forge_v2'); }
+  catch(e){ stoErr={t:'lire',msg:"Le navigateur refuse l'accès au stockage. En navigation privée, rien ne peut être enregistré."};
+    return {...DEFAULT}; }
+  if(raw==null||raw==='') return {...DEFAULT};          /* jamais utilisé ici : c'est normal */
+  try{ const o=JSON.parse(raw); if(!o||typeof o!=='object') throw 0;
+       if(stoErr&&stoErr.t==='lire') stoErr=null;       /* une relecture réussie lève l'alerte */
+       return Object.assign({},DEFAULT,o); }
+  catch(e){
+    stoErr={t:'lire',msg:"Tes données sont bien là ("+Math.round(raw.length/1024)+" Ko) mais le navigateur n'arrive plus à les relire."};
+    return {...DEFAULT}; }
+}
+function save(){
+  if(stoErr&&stoErr.t==='lire'){ paintSto(); return false; }   /* on n'écrase JAMAIS de l'illisible */
+  const prev=S.mod; S.mod=Date.now();
+  try{ localStorage.setItem('forge_v2',JSON.stringify(S)); }
+  catch(e){
+    S.mod=prev;
+    const plein=/quota|exceed|full|NS_ERROR_DOM_QUOTA/i.test(((e&&e.name)||'')+' '+((e&&e.message)||''));
+    stoErr={t:'ecrire',msg:plein
+      ? "Le stockage que partagent toutes tes apps est plein : plus rien ne s'enregistre."
+      : "L'écriture a échoué ("+((e&&e.name)||'erreur')+")."};
+    paintSto(); return false; }
+  if(stoErr&&stoErr.t==='ecrire'){ stoErr=null; paintSto(); }   /* ça repasse : on retire le bandeau */
+  if(window.AppsSync) AppsSync.soon();
+  return true;
+}
+/* le bandeau rouge. Il dit ce qui se passe ET quoi faire — un échec
+   d'enregistrement silencieux est pire qu'une app qui plante. */
+function paintSto(){
+  const b=document.getElementById('stobar'); if(!b) return;
+  if(!stoErr){ b.hidden=true; b.innerHTML=''; document.body.style.paddingTop=''; return; }
+  const lire=stoErr.t==='lire';
+  b.hidden=false;
+  b.innerHTML=`<b>${lire?"⛔ Données illisibles — FORGE n'enregistre plus rien":"⛔ Enregistrement impossible"}</b>
+    <span>${stoErr.msg} ${lire
+      ? "L'app t'affiche un profil vide mais elle n'écrit pas par-dessus : tant que ce bandeau est là, ce qui reste dans le navigateur est intact. Ne vide pas le cache, ne désinstalle pas la PWA. Tente d'abord de rouvrir l'app ; si ça persiste, récupère ta dernière sauvegarde depuis LE COFFRE du Pointage."
+      : "Fais de la place : exporte puis allège une autre app depuis LE COFFRE du Pointage. Ce que tu viens de faire est encore à l'écran — ne ferme pas l'onglet avant que ça repasse."}</span>`;
+  document.body.style.paddingTop=b.offsetHeight+'px';   /* sa hauteur dépend du texte : on la mesure */
+}
+addEventListener('resize',()=>{ if(stoErr) paintSto(); });
 /* synchro téléphone ↔ ordi : à l'ouverture, au retour sur l'app, et 5 s après chaque changement */
 async function syncApps(){
   if(!window.AppsSync||!AppsSync.enabled()) return;
   if(S.curWk) return;                       // jamais pendant une séance en cours
   const r=await AppsSync.run();
+  if(AppsSync.writeFailed&&!stoErr){ stoErr={t:'ecrire',msg:"La synchro n'a pas pu écrire : le stockage partagé par tes apps est probablement plein."}; paintSto(); }
   if(r&&r.changed&&!S.curWk){ S=load(); render(); }
 }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') syncApps(); });
@@ -1497,7 +1558,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); curTab=b.dataset.tab; render();
 });
-function render(){ main.innerHTML=''; clearInterval(todayClock);
+function render(){ main.innerHTML=''; clearInterval(todayClock); paintSto();
   if(curTab==='today') renderToday();
   else if(curTab==='sess') renderSess();
   else if(curTab==="boxe") renderBoxe();
@@ -1619,13 +1680,20 @@ function renderSess(){
   if(done) nc.innerHTML=`<div class="nowlab">Fait aujourd'hui ✅${info.libre?' · '+escapeH(info.libre):''}</div><div class="nowname">Prochaine : ${s.emoji} ${s.nom}</div>
       <div class="nowdet">Après-demain. Entre les deux, muscles et tendons se reconstruisent : c'est là que tu progresses.</div>`;
   else if(info.k==='cali') nc.innerHTML=`<div class="nowlab">Aujourd'hui</div><div class="nowname">${s.emoji} ${s.nom}</div>
-      <div class="nowdet">${s.focus} · ~60 min, échauffement compris</div><button class="btn cali" id="goCali">▶ Démarrer la séance ${T}</button>`;
+      <div class="nowdet">${s.focus} · ~${dureeCali(T,false)} min, échauffement compris</div>
+      <button class="btn cali" id="goCali">▶ Démarrer la séance ${T}</button>
+      <button class="btn ghost" id="goCourt">⏱ Version courte · ~${dureeCali(T,true)} min</button>
+      <p class="sub" style="margin-top:9px">La version courte garde les quatre lignes de progression et coupe le reste. Elle ne fait pas monter de niveau — une montée se gagne sur la séance entière. À prendre quand le choix réel est « ça ou rien », pas comme habitude.</p>`;
   else nc.innerHTML=`<div class="nowlab">Aujourd'hui : récupération</div><div class="nowname">Demain : ${s.emoji} ${s.nom}</div>
       <div class="nowdet">Tu as fait une séance hier. Un jour sur deux, c'est le rythme qui fait progresser poignets et tendons sans les abîmer. Aujourd'hui : boxe + étirements (onglet Aujourd'hui).</div>
-      <button class="btn ghost" id="goCali">Faire la séance ${T} quand même</button>`;
+      <button class="btn ghost" id="goCali">Faire la séance ${T} quand même</button>
+      <button class="btn ghost" id="goCourt">⏱ Version courte · ~${dureeCali(T,true)} min</button>`;
   main.appendChild(nc);
   const gc=nc.querySelector('#goCali');
-  if(gc) gc.onclick=()=>{ if(info.k!=='cali'&&!confirm("Ta dernière séance date d'hier. La faire quand même ?\n\nUn jour de récup rapporte souvent plus qu'une séance de plus.")) return; startCali(T); };
+  const recupOk=()=>info.k==='cali'||confirm("Ta dernière séance date d'hier. La faire quand même ?\n\nUn jour de récup rapporte souvent plus qu'une séance de plus.");
+  if(gc) gc.onclick=()=>{ if(!recupOk()) return; startCali(T); };
+  const gk=nc.querySelector('#goCourt');
+  if(gk) gk.onclick=()=>{ if(!recupOk()) return; startCali(T,null,true); };
 
   /* les niveaux */
   const lc=document.createElement('div'); lc.className='card';
@@ -1648,7 +1716,7 @@ function renderSess(){
   ['A','B'].forEach(Tt=>{ const ss=CALI_SESS[Tt], es=ss.blocs.map(caliEntry);
     const d=document.createElement('div'); d.className='rout';
     d.innerHTML=`<div class="rh"><span class="ri">${ss.emoji}</span>
-      <div class="rtx"><b>${ss.nom}</b><small>${es.length} exercices · ${es.reduce((a,e)=>a+e.n,0)} séries · ~60 min</small></div><span class="chev">▾</span></div>
+      <div class="rtx"><b>${ss.nom}</b><small>${es.length} exercices · ${es.reduce((a,e)=>a+e.n,0)} séries · ~${dureeMin(es,7)} min</small></div><span class="chev">▾</span></div>
       <div class="steps"><div class="rnote">🔥 Toujours 6–8 min d'échauffement poignets et épaules avant : la planche et l'ATR chargent énormément les poignets.</div>
       ${es.map(e=>`<div class="st"><span>${presc(e)}</span><div class="stc">${e.ex}${e.light?' · <i class="z">rappel léger</i>':''}${e.opt?' · <i class="z">si tu as le temps</i>':''}<small class="stwhy">${e.zone} · repos ${fmtRest(e.rest)}</small></div></div>`).join('')}</div>
       <button class="btn cali" data-go="1">▶ Démarrer</button>`;
@@ -1724,13 +1792,46 @@ function openPlacement(after){
 /* ---- séance ---- */
 function lastWk(ex){ for(let i=S.workoutLog.length-1;i>=0;i--){
   const e=(S.workoutLog[i].entries||[]).find(x=>x.ex===ex); if(e&&e.sets.length) return {date:S.workoutLog[i].date, sets:e.sets}; } return null; }
-function startCali(T, planId=null){
+/* ═══════════════════════════════════════════════════════════════════
+   ⏱ LA VERSION COURTE — le jour où « une heure » est la raison de ne rien faire
+   Le pire ennemi de la progression n'est pas la séance moyenne, c'est la
+   séance sautée. Un soir de décembre à 22 h, le choix réel n'est pas
+   « séance entière ou version courte », c'est « version courte ou rien ».
+   Ce qu'on garde : les lignes de progression, dans l'ordre, les quatre
+   premières — pour la séance A : équilibre, planche, pompes, tirage.
+   Ce qu'on coupe : les accessoires, les rappels, les « si tu as le temps »,
+   et la moitié des séries (jamais moins de deux).
+   Ce qu'on NE fait PAS : monter de niveau. Une montée se gagne sur le
+   volume entier, pas sur une demi-séance — sinon le niveau ment.
+   ═══════════════════════════════════════════════════════════════════ */
+function blocsCourts(s){ return s.blocs.filter(b=>b.t&&!b.light&&!b.opt).slice(0,4); }
+/* estimation honnête : séries × (travail + repos) + échauffement.
+   Une répétition propre vaut ~3 s (2 s de descente, 1 s de montée) ;
+   une tenue vaut sa durée cible. Pas un chiffre rond posé au hasard. */
+function dureeMin(entries,warmMin){
+  let sec=0;
+  entries.forEach(e=>{ const n=e.n||(e.sets?e.sets.length:1)||1;
+    const cible=(e.min!=null&&e.max!=null)?(e.min+e.max)/2:10;
+    const travail=(e.u==='s'?cible:cible*3)*(e.ps?2:1);
+    sec+=n*(travail+(e.rest||75)); });
+  return Math.max(5,Math.round((sec/60+(warmMin||0))/5)*5);
+}
+function dureeCali(T,court){
+  const blocs=court?blocsCourts(CALI_SESS[T]):CALI_SESS[T].blocs;
+  const ent=blocs.map(caliEntry).map(e=>court?{...e,n:Math.max(2,Math.ceil(e.n/2))}:e);
+  return dureeMin(ent,court?4:7);
+}
+function startCali(T, planId=null, court=false){
   if(S.curWk){ goSess(); return; }
-  if(!cali().placed){ openPlacement(()=>startCali(T,planId)); return; }
+  if(!cali().placed){ openPlacement(()=>startCali(T,planId,court)); return; }
   ac(); const s=CALI_SESS[T];
-  S.curWk={ id:'cali'+T, cali:T, nom:s.nom, planId, warm:CALI_WARM, start:Date.now(),
-    entries:s.blocs.map(caliEntry).map(e=>{
+  const blocs=court?blocsCourts(s):s.blocs;
+  S.curWk={ id:'cali'+T+(court?'c':''), cali:T, court:court||undefined,
+    nom:s.nom+(court?' — version courte':''), planId,
+    warm:court?CALI_WARM.filter((_,i)=>[0,1,4,6].indexOf(i)>=0):CALI_WARM, start:Date.now(),
+    entries:blocs.map(caliEntry).map(e=>{
       if(e.light) e.ex=e.ex+' (rappel)';
+      if(court) e.n=Math.max(2,Math.ceil(e.n/2));
       const lp=lastWk(e.ex); const base=lp?lp.sets[0].reps:e.min;
       return {...e, sets:[...Array(e.n)].map(()=>({reps:base,done:false}))}; }) };
   save(); goSess();
@@ -1738,7 +1839,7 @@ function startCali(T, planId=null){
 let wkChrono=null;
 function renderWkSession(){
   clearInterval(wkChrono); const c=S.curWk;
-  main.insertAdjacentHTML('beforeend',`<div class="sesshead"><b>${c.nom}</b><span class="chrono" id="chrono"></span></div>
+  main.insertAdjacentHTML('beforeend',`<div class="sesshead"><b>${escapeH(c.nom)}</b><span class="chrono" id="chrono"></span></div>
     <p class="sub" style="margin-bottom:12px">${c.cali||c.libre?'Valide chaque série (✓) : le repos démarre tout seul. Pour une tenue, ⏱ lance un chrono : 10 s pour te mettre en place, puis il compte jusqu\'à ce que tu lâches.':'Valide chaque série (✓) : elle se verrouille et le repos démarre tout seul.'}</p>`);
   main.insertAdjacentHTML('beforeend',`<div class="xact" style="margin:0 0 12px"><button class="dict" id="dicTout">🎤 Dicter toute la séance</button></div>`);
   main.querySelector('#dicTout').onclick=()=>openDicteeTout();
@@ -1848,14 +1949,16 @@ function finishWorkout(){
   /* niveaux : toutes les séries prescrites au plafond → on propose de monter ;
      toutes sous le plancher → on propose de redescendre. Jamais d'office. */
   const ups=[], downs=[];
-  if(c.cali) c.entries.forEach(en=>{ if(!en.track||en.light||lvOf(en.track)!==en.lvl) return;
+  /* une version courte ne fait jamais monter ni descendre : la moitié des
+     séries ne prouve ni qu'un niveau est acquis, ni qu'il est trop dur. */
+  if(c.cali&&!c.court) c.entries.forEach(en=>{ if(!en.track||en.light||lvOf(en.track)!==en.lvl) return;
     const d=en.sets.filter(s=>s.done);
     if(d.length>=en.n&&d.every(s=>s.reps>=en.max)&&en.lvl<en.nlv-1) ups.push(en);
     else if(d.length>=2&&d.every(s=>s.reps<en.min)&&en.lvl>0) downs.push(en); });
   entries.forEach(en=>{ if(en.light) return; const best=Math.max(...en.sets.map(s=>s.reps)); const old=S.prReps[en.ex];
     if(best>0 && (!old||best>old.reps)){ S.prReps[en.ex]={reps:best,date:todayStr(),u:en.u||'reps'}; newPR.push(en.ex); } });
   const ton=tonnage(entries);
-  const log={id:Date.now(),date:todayStr(),nom:c.nom,dur,entries}; if(c.cali) log.cali=c.cali; if(c.libre) log.libre=c.libre;
+  const log={id:Date.now(),date:todayStr(),nom:c.nom,dur,entries}; if(c.cali) log.cali=c.cali; if(c.libre) log.libre=c.libre; if(c.court) log.court=true;
   if(ton) log.ton=Math.round(ton); log.obj=prof().obj;
   S.workoutLog.push(log);
   if(c.planId) markPlan(c.planId); if(c.cali||c.libre) markPlan('cali');
@@ -1866,13 +1969,14 @@ function finishWorkout(){
   openCustom('Séance terminée',(inner,close)=>{
     const unitOf=ex=>(S.prReps[ex].u==='s'?' s':'');
     inner.insertAdjacentHTML('beforeend',`<div style="text-align:center;padding:8px 0">
-      <div style="font-size:54px">${c.cali?CALI_SESS[c.cali].emoji:c.libre?'🧩':'💪'}</div><div style="font-size:22px;font-weight:800;margin:6px 0">${c.nom}</div>
+      <div style="font-size:54px">${c.cali?CALI_SESS[c.cali].emoji:c.libre?'🧩':'💪'}</div><div style="font-size:22px;font-weight:800;margin:6px 0">${escapeH(c.nom)}</div>
       <p class="sub">${dur} min · ${totSets} séries${totReps?' · '+totReps+' répétitions':''}${totSec?' · '+(totSec>=60?Math.floor(totSec/60)+' min '+(totSec%60)+' s':totSec+' s')+' de tenues':''}</p>
       ${ton?`<p class="sub" style="margin-top:4px">💪 <b style="color:var(--txt)">${fmtTon(ton)} déplacés</b> — ton poids du corps multiplié par chaque répétition.</p>`:''}
       <p class="sub" style="margin-top:4px"><span class="objtag">${OBJ[prof().obj].e} ${OBJ[prof().obj].nom}</span></p>
       ${newPR.length?`<div style="margin-top:14px;background:var(--bg2);border:1px solid var(--acc);border-radius:12px;padding:12px;text-align:left">🏆 <b>Record${newPR.length>1?'s':''} :</b> ${newPR.map(e=>e+' ('+S.prReps[e].reps+unitOf(e)+')').join(' · ')}</div>`:''}
       </div>`);
     inner.appendChild(lieuBox(log));
+    if(c.court) inner.insertAdjacentHTML('beforeend',`<div class="lvup"><b>⏱ Version courte — elle compte</b><small>Ta séance du jour est faite et le rythme un jour sur deux est tenu : c'est tout ce qui comptait ce soir. Les niveaux, eux, ne bougent pas — ils se gagnent sur la séance entière. Si tu enchaînes les courtes, c'est le programme qu'il faut revoir, pas ta volonté.</small></div>`);
     if(c.libre) inner.insertAdjacentHTML('beforeend',libreAdapt(c));
     ups.forEach(en=>{ const Tk=TRACKS[en.track], nx=Tk.lv[en.lvl+1];
       const box=document.createElement('div'); box.className='lvup';
@@ -2940,6 +3044,10 @@ function renderProg(){
     trackList().forEach(tk=>{ const Tk=TRACKS[tk], i=lvOf(tk);
       lc.insertAdjacentHTML('beforeend',`<div class="trk"><span class="te">${Tk.emoji}</span><div class="tt"><b>${Tk.nom}<i>niv. ${i+1}/${Tk.lv.length}</i></b><small>${Tk.lv[i].nom}</small>
         <div class="lvbar">${Tk.lv.map((_,k)=>`<i class="${k<i?'on':k===i?'cur':''}"></i>`).join('')}</div></div></div>`); });
+    /* les versions courtes ne font pas monter : si elles dominent, ce n'est
+       pas un manque de volonté, c'est un programme trop lourd pour sa vie. */
+    { const dix=S.workoutLog.filter(w=>w.cali).slice(-10), ct=dix.filter(w=>w.court).length;
+      if(ct) lc.insertAdjacentHTML('beforeend',`<p class="sub" style="margin-top:12px">⏱ <b style="color:var(--txt)">${ct} de tes ${dix.length} dernières séances</b> étaient des versions courtes${ct>=dix.length/2?` — soit la moitié ou plus. Elles entretiennent, elles ne font pas monter de niveau : si tes niveaux stagnent, c'est l'explication, et c'est le format de la séance entière qu'il faut alléger, pas toi qu'il faut blâmer.`:`. Au-dessus de la moitié, ce serait le signe que la séance entière est trop lourde pour ton emploi du temps.`}</p>`); }
     const ups=C.hist.filter(h=>h.to>h.from&&h.why!=='test').slice(-6).reverse();
     if(ups.length) lc.insertAdjacentHTML('beforeend','<div class="cat" style="margin-top:14px">Dernières montées</div>'+ups.map(h=>`<div class="prrow"><div class="t"><b>${TRACKS[h.tk]?TRACKS[h.tk].emoji+' '+TRACKS[h.tk].lv[h.to].nom:h.tk}</b><small>${h.date.split('-').reverse().join('/')}</small></div><div class="val">niv. ${h.to+1}</div></div>`).join(''));
     main.appendChild(lc); }
@@ -3245,7 +3353,7 @@ function dicteeUI(inner,en,opt){
         :'<p class="sub" style="margin-top:10px">Rien de compris pour l\'instant.</p>'}
       ${parsed.feel?`<p class="sub" style="margin-top:6px">Ressenti entendu : <b style="color:var(--txt)">${FEEL[parsed.feel].e} ${FEEL[parsed.feel].n}</b></p>`:''}
       <label class="fl">Ou écris-le (« 12 10 8 », « 3x12 »)</label>
-      <input class="inp" id="dtxt" value="${String(heard).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}" placeholder="12 10 8, dur">
+      <input class="inp" id="dtxt" value="${escA(heard)}" placeholder="12 10 8, dur">
       <div class="dicex"><b>Ce que tu peux dire</b>
         <span>« douze, dix, huit »</span> → trois séries<br>
         <span>« trois fois douze »</span> ou « quatre séries de huit »<br>
@@ -3327,7 +3435,13 @@ function sameAsLast(en,lp){
 
 function openCustom(title,fill){ overlayInner.innerHTML=`<div class="topbar"><button class="back">←</button><b>${title}</b></div>`;
   overlayInner.querySelector('.back').onclick=closeOverlay; overlay.classList.add('open'); overlay.scrollTop=0; fill(overlayInner,closeOverlay); }
-function escapeH(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\n/g,'<br>'); }
+/* Deux échappements, parce que ce ne sont pas les mêmes règles.
+   escA : dans un ATTRIBUT HTML — le guillemet et l'apostrophe ferment
+   l'attribut et font fuir le reste du texte dans le balisage, et un
+   retour à la ligne n'y devient surtout pas un <br>.
+   escapeH : dans du TEXTE — pareil, plus les retours à la ligne. */
+function escA(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeH(s){ return escA(s).replace(/\n/g,'<br>'); }
 syncApps();
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 

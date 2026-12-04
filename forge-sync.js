@@ -25,7 +25,11 @@
     return r;
   }
   const read = k => { try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } };
-  const write = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  /* une écriture qui échoue (quota partagé atteint) ne doit pas passer
+     inaperçue : l'app qui nous appelle a besoin de le dire à l'écran. */
+  let writeFailed = false;
+  const write = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }
+                            catch(e){ writeFailed = true; return false; } };
   const key = x => (x && x.id != null) ? 'id:' + x.id : JSON.stringify(x);
   function unionArr(a, b){
     const m = new Map();
@@ -181,5 +185,6 @@
     clearTimeout(timer);
     timer = setTimeout(() => { const l = [...soonList]; soonList.clear(); run(l); }, ms == null ? 5000 : ms);
   }
-  window.AppsSync = { run, soon, mergeForge, m3, onChange: fn => listeners.push(fn), enabled: () => !!cfg() };
+  window.AppsSync = { run, soon, mergeForge, m3, onChange: fn => listeners.push(fn), enabled: () => !!cfg(),
+                      get writeFailed(){ return writeFailed; } };
 })();
