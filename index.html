@@ -3059,6 +3059,33 @@ function renderProg(){
       +`<div class="legend" style="justify-content:space-between;margin-top:4px"><span>${FLOOR[0]}</span><span>${FLOOR[FLOOR.length-1]}</span></div>`); }
   main.appendChild(fc);
 
+  /* 📐 épaules / taille : la seule courbe qui réponde à « plus musclé, plus attractif ».
+     Elle sert aussi de rappel — une mesure vieille de 3 semaines ne suit plus rien. */
+  { const m=mesAct(), jm=joursDepuisMes(), jp=joursDepuisPhoto(), dR=mesDelta(42);
+    const mc=document.createElement('div'); mc.className='card';
+    let h='<b style="font-size:15px">📐 Épaules / taille</b>';
+    if(!m) h+=`<div class="empty">Pas encore de mesure.<br>Deux tours de mètre, une fois tous les quinze jours : c'est la seule courbe qui montre ce que la balance cache.</div>
+      <button class="btn cali" id="mesGo">📐 Poser mon point de départ</button>`;
+    else {
+      h+=`<div class="profgrid" style="margin-top:10px">
+        <div><b>${m.ep?m.ep+' cm':'—'}</b><small>épaules</small></div>
+        <div><b>${m.ta?m.ta+' cm':'—'}</b><small>taille</small></div>
+        <div><b style="color:var(--acc)">${fmtR(ratioDe(m))}</b><small>rapport</small></div></div>
+        ${sparkRatio()}`;
+      if(dR) h+=`<p class="sub" style="margin-top:8px">Sur ${dR.jours} jours, ton rapport a <b style="color:${dR.d>0.004?'var(--ok)':dR.d<-0.004?'var(--jour)':'var(--dim)'}">${dR.d>0.004?'monté de +'+dR.d.toFixed(2).replace('.',','):dR.d<-0.004?'baissé de '+Math.abs(dR.d).toFixed(2).replace('.',','):'à peine bougé'}</b>. ${dR.d>0.004?'Les épaules gagnent sur la taille : c\'est exactement la direction qui se voit habillé.':dR.d<-0.004?'La taille gagne sur les épaules. Ça se règle à table avant de se régler à l\'entraînement.':'Trois mois sont la bonne échelle pour ce chiffre — six semaines ne suffisent pas toujours à le bouger.'}</p>`;
+      else if(ratioPts().length<2) h+=`<p class="sub" style="margin-top:8px">Point de départ posé. Il faut une deuxième mesure pour avoir une direction : reviens dans quinze jours.</p>`;
+      const alerte=[];
+      if(jm>=21) alerte.push(`ta dernière mesure a <b style="color:var(--txt)">${jm} jours</b>`);
+      if(jp==null) alerte.push(`tu n'as <b style="color:var(--txt)">aucune photo</b> notée`);
+      else if(jp>=30) alerte.push(`ta dernière photo a <b style="color:var(--txt)">${jp} jours</b>`);
+      if(alerte.length) h+=`<div class="verdict wait" style="margin-top:12px">C'est le moment : ${alerte.join(' et ')}.</div>
+        <button class="btn ghost" id="mesGo">📐 Mettre à jour mes mesures</button>`;
+      else h+=`<button class="btn ghost" id="mesGo">📐 Mesures et photo</button>`;
+    }
+    mc.innerHTML=h;
+    const b=mc.querySelector('#mesGo'); if(b) b.onclick=()=>openProfil();
+    main.appendChild(mc); }
+
   const prs=Object.entries(S.prReps);
   if(prs.length){ const prc=document.createElement('div'); prc.className='card'; prc.innerHTML='<b style="font-size:15px">🏆 Records</b>';
     prs.sort((a,b)=>b[1].date.localeCompare(a[1].date)).forEach(([ex,p])=>prc.insertAdjacentHTML('beforeend',`<div class="prrow"><div class="t"><b>${ex}</b><small>${p.date.split('-').reverse().join('/')}</small></div><div class="val">${p.reps} ${p.u==='s'?'s':'reps'}</div></div>`));
@@ -3123,6 +3150,7 @@ const OBJ={
 const rRest=x=>x>=75?Math.round(x/15)*15:Math.round(x/5)*5;
 function prof(){ if(!S.prof) S.prof={};
   const P=S.prof; if(!P.obj) P.obj='mixte'; if(!P.poids) P.poids=[]; if(P.taille==null) P.taille=null;
+  if(!P.mes) P.mes=[]; if(!P.photos) P.photos=[];
   if(!OBJ[P.obj]) P.obj='mixte'; return P; }
 function objMod(e){ const o=OBJ[prof().obj]; if(!o||!o.mod) return e;
   const d=o.mod(e)||{}; const r={...e,...d};
@@ -3153,6 +3181,63 @@ function tonnage(entries){ const p=poidsAct(); if(!p) return 0;
     const kg=p*fracOf(e.ex); return a+kg*e.sets.reduce((x,s)=>x+(s.reps||0),0); },0); }
 function fmtTon(kg){ return kg>=1000?(kg/1000).toFixed(1).replace('.',',')+' t':Math.round(kg)+' kg'; }
 
+/* ═══════════════════════════════════════════════════════════════════
+   📐 ÉPAULES ET TAILLE — ce que la balance ne peut pas voir
+   Son objectif est esthétique, et le poids est le pire indicateur pour
+   ça. Scénario banal sur trois mois : +2 kg de muscle, −2 kg de gras.
+   La balance affiche le même chiffre. La courbe est PLATE au moment
+   précis où la silhouette a le plus changé — et elle le décourage.
+   Ce qui se lit habillé, c'est le contraste épaules/taille. On suit
+   donc deux tours de mètre et leur rapport.
+   ⚠️ AUCUNE cible chiffrée. Le fameux « 1,618 » des salles de sport est
+   du folklore maquillé en mathématiques, pas un résultat de recherche :
+   on ne l'affiche nulle part. Ce qui compte est la DIRECTION de sa
+   propre courbe, à partir de son propre point de départ.
+   ⚠️ Les photos ne sont PAS stockées ici : ~30 apps se partagent un seul
+   stockage d'environ 5 Mo. On note la date, la photo reste dans sa
+   pellicule. C'est dit à l'écran, pas seulement ici.
+   ═══════════════════════════════════════════════════════════════════ */
+function mesAct(){ const M=prof().mes; return M.length?M[M.length-1]:null; }
+function addMes(ep,ta){ const M=prof().mes, t=todayStr();
+  const i=M.findIndex(x=>x.date===t), o=i>=0?M[i]:{date:t};
+  if(ep) o.ep=ep; if(ta) o.ta=ta;
+  if(i<0) M.push(o);
+  M.sort((a,b)=>a.date<b.date?-1:1); return save(); }
+function ratioDe(m){ return (m&&m.ep&&m.ta)?m.ep/m.ta:null; }
+function ratioPts(){ return prof().mes.map(m=>({date:m.date,r:ratioDe(m)})).filter(x=>x.r); }
+function fmtR(r){ return r?r.toFixed(2).replace('.',','):'—'; }
+/* l'écart depuis la mesure la plus ancienne qui ait au moins j jours */
+function mesDelta(j){ const pts=ratioPts(); if(pts.length<2) return null;
+  const lim=shiftDay(todayStr(),-j);
+  const vieux=pts.filter(x=>x.date<=lim).pop()||pts[0], cur=pts[pts.length-1];
+  if(vieux===cur) return null;
+  return {d:cur.r-vieux.r, jours:daysBetween(vieux.date,cur.date)}; }
+function joursDepuisMes(){ const m=mesAct(); return m?daysBetween(m.date,todayStr()):null; }
+/* photos : on ne garde QUE la date */
+function dernierePhoto(){ const P=prof().photos; return P.length?P[P.length-1].date:null; }
+function addPhoto(){ const P=prof().photos, t=todayStr();
+  if(!P.some(x=>x.date===t)) P.push({date:t});
+  P.sort((a,b)=>a.date<b.date?-1:1); return save(); }
+function joursDepuisPhoto(){ const d=dernierePhoto(); return d?daysBetween(d,todayStr()):null; }
+
+function sparkRatio(){ const pts=ratioPts(); if(pts.length<2) return '';
+  const vs=pts.slice(-40), rs=vs.map(x=>x.r);
+  const lo=Math.min(...rs)-.02, hi=Math.max(...rs)+.02, W=300, H=54;
+  const x=i=>vs.length>1?(i/(vs.length-1))*(W-8)+4:W/2, y=r=>H-6-((r-lo)/(hi-lo||1))*(H-14);
+  const d=vs.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.r).toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${vs.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.r).toFixed(1)}" r="${i===vs.length-1?3.5:2}" fill="var(--acc)"/>`).join('')}
+    </svg><div class="sub" style="display:flex;justify-content:space-between;font-size:11px"><span>${frDate(vs[0].date)} · ${fmtR(vs[0].r)}</span><span>${fmtR(vs[vs.length-1].r)}</span></div>`; }
+
+/* le protocole, en toutes lettres : un ruban tenu autrement d'une fois
+   sur l'autre donne ±1 cm, et ±1 cm efface trois mois de progrès réel. */
+function protocoleHTML(){ return `<div class="card" style="margin-top:12px"><b style="font-size:14px">📏 Comment mesurer, toujours pareil</b>
+  <p class="sub" style="margin-top:6px"><b style="color:var(--txt)">Épaules.</b> Debout, bras relâchés le long du corps. Ruban horizontal, sur le point le plus saillant des deltoïdes — le tour le plus large. Mesure à la fin d'une expiration tranquille : poumons pleins, tu mesures ton inspiration, pas tes épaules.</p>
+  <p class="sub" style="margin-top:7px"><b style="color:var(--txt)">Taille.</b> Au nombril, ruban horizontal, fin d'une expiration normale, sans rentrer le ventre. Le nombril parce que c'est un repère que tu retrouveras identique dans trois mois — « le point le plus étroit » se déplace avec ta posture et ne se compare pas à lui-même.</p>
+  <p class="sub" style="margin-top:7px"><b style="color:var(--txt)">Les deux.</b> Le matin à jeun, avant de boire, ruban ajusté sans comprimer la peau, toujours dans le même ordre.</p>
+  <p class="sub" style="margin-top:7px"><b style="color:var(--txt)">Tous les 15 jours, pas plus souvent.</b> Une mesure par semaine est du bruit : l'erreur de ruban vaut ±1 cm, soit largement plus que ce que ton corps change en sept jours.</p></div>`; }
+
 function sparkPoids(){ const P=prof().poids; if(P.length<2) return '';
   const pts=P.slice(-40), ks=pts.map(x=>x.kg);
   const lo=Math.min(...ks)-.4, hi=Math.max(...ks)+.4, W=300, H=54;
@@ -3168,6 +3253,7 @@ function openProfil(after){
     const P=prof();
     function paint(){
       const kg=poidsAct(), d30=poidsDelta(30), imc=(kg&&P.taille)?kg/Math.pow(P.taille/100,2):null;
+      const m=mesAct(), jm=joursDepuisMes(), jp=joursDepuisPhoto(), dR=mesDelta(21);
       inner.querySelector('#pf').innerHTML=`
         <div class="cat" style="margin-top:4px">Mon objectif du moment</div>
         <p class="sub" style="margin-bottom:10px">Il ne change pas tes exercices : il change la dose — séries, reps, repos. Tu peux le changer quand tu veux, les niveaux ne bougent pas.</p>
@@ -3184,6 +3270,31 @@ function openProfil(after){
           <div><b>${d30?(d30.kg>0?'+':'')+String(d30.kg).replace('.',',')+' kg':'—'}</b><small>${d30?'sur '+d30.jours+' j':'pas encore d\'historique'}</small></div>
           <div><b>${imc?imc.toFixed(1).replace('.',','):'—'}</b><small>IMC${imc?'':' (taille ?)'}</small></div></div>`:''}
         ${sparkPoids()}
+        <div class="cat" style="margin-top:20px">Épaules et taille</div>
+        <p class="sub" style="margin-bottom:10px">C'est <b style="color:var(--txt)">le rapport des deux</b> qui fait la silhouette, pas un tour de bras. Et c'est la seule chose que ta balance ne peut pas voir : +2 kg de muscle et −2 kg de gras, c'est le même poids et ce n'est pas le même corps.</p>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1"><label class="fl" style="margin-top:0">Tour d'épaules (cm)</label><input id="pEp" class="inp" type="number" inputmode="decimal" step="0.5" value="${m&&m.ep||''}" placeholder="112"></div>
+          <div style="flex:1"><label class="fl" style="margin-top:0">Tour de taille (cm)</label><input id="pTa" class="inp" type="number" inputmode="decimal" step="0.5" value="${m&&m.ta||''}" placeholder="78"></div>
+        </div>
+        <button class="btn ghost" id="pMes" style="margin-top:10px">📐 Enregistrer mes mesures</button>
+        ${m?`<div class="profgrid" style="margin-top:14px">
+          <div><b>${m.ep?m.ep+' cm':'—'}</b><small>épaules</small></div>
+          <div><b>${m.ta?m.ta+' cm':'—'}</b><small>taille</small></div>
+          <div><b style="color:var(--acc)">${fmtR(ratioDe(m))}</b><small>rapport</small></div></div>
+          <p class="sub" style="margin-top:7px">Mesuré ${jm===0?"aujourd'hui":'il y a '+jm+' jour'+(jm>1?'s':'')}.${dR?` Depuis ${dR.jours} jours : <b style="color:${dR.d>0.004?'var(--ok)':dR.d<-0.004?'var(--jour)':'var(--dim)'}">${dR.d>0?'+':''}${dR.d.toFixed(2).replace('.',',')}</b>.`:''}</p>`
+         :`<p class="sub" style="margin-top:10px">Aucune mesure. La première pose ton point de départ : sans elle, dans trois mois, tu n'auras que ton souvenir — et ton souvenir est le pire juge de ton propre corps, parce que tu te vois tous les jours.</p>`}
+        ${sparkRatio()}
+        <div class="card" style="margin-top:12px"><b style="font-size:14px">🧭 Pas de nombre à viser</b>
+          <p class="sub" style="margin-top:5px">Tu liras partout qu'il faut atteindre « 1,618 », le nombre d'or. C'est du folklore de salle de sport maquillé en mathématiques : aucune recherche ne fixe ce seuil. FORGE ne t'affiche donc aucune cible. La seule chose qui compte ici est <b style="color:var(--txt)">la direction de ta propre courbe</b>, depuis ton propre point de départ. Le rapport monte si les épaules s'élargissent, si la taille s'affine, ou les deux — et ces trois chemins ne demandent pas le même travail.</p></div>
+        ${protocoleHTML()}
+        <div class="cat" style="margin-top:20px">La photo du mois</div>
+        <div class="card">
+          <p class="sub">Deux chiffres ne montrent pas une posture ni un relief. Une photo par mois, oui — et c'est le seul juge honnête, parce que ton œil s'habitue à ton reflet jour après jour et ne voit jamais le changement.</p>
+          <p class="sub" style="margin-top:7px"><b style="color:var(--txt)">Toujours pareil :</b> même lumière, même pièce, même heure, le matin à jeun, de face et de profil, bras le long du corps et relâchés. Une photo « au mieux de ta forme » ne se compare à rien.</p>
+          <p class="sub" style="margin-top:7px">⚠️ <b style="color:var(--txt)">FORGE ne garde pas tes photos</b> — tes ~30 apps partagent un seul stockage d'environ 5 Mo, une seule photo le remplirait. L'app note uniquement la <b style="color:var(--txt)">date</b> : la photo reste dans ta pellicule, et c'est à toi de la prendre.</p>
+          ${jp!=null?`<p class="sub" style="margin-top:9px">Dernière photo : <b style="color:var(--txt)">${frDate(dernierePhoto())}</b>, il y a ${jp} jour${jp>1?'s':''}.</p>`:''}
+          <button class="btn ghost" id="pPhoto">📸 J'ai pris ma photo${jp!=null?' (noter la date du jour)':''}</button>
+        </div>
         ${kg?`<div class="card" style="margin-top:14px"><b style="font-size:14px">Ce que tu déplaces vraiment</b>
           <p class="sub" style="margin-top:4px">Ordres de grandeur : la part du corps que chaque mouvement soulève.</p>
           ${[['Pompe','pompe'],['Dips','dips'],['HSPU','hspu'],['Traction','traction'],['Row sous la table','row table']]
@@ -3194,6 +3305,19 @@ function openProfil(after){
           <p class="sub" style="margin-top:7px">Le <b style="color:var(--txt)">poids</b> compte double en calisthénie : c'est ta charge. 2 kg de gras en moins, ce sont 2 kg de moins à chaque traction. Pèse-toi le matin à jeun, et ne regarde que la tendance sur 2 à 3 semaines : un jour isolé ne veut rien dire (sel, glycogène, digestion font bouger le chiffre d'un kilo ou deux).</p></div>`;
       inner.querySelectorAll('[data-obj]').forEach(o=>o.onclick=()=>{ P.obj=o.dataset.obj; save();
         const y=overlay.scrollTop; paint(); overlay.scrollTop=y; toast(OBJ[P.obj].e+' Objectif : '+OBJ[P.obj].nom); });
+      inner.querySelector('#pMes').onclick=()=>{
+        const e=+inner.querySelector('#pEp').value||0, t=+inner.querySelector('#pTa').value||0;
+        if(!e&&!t) return toast('Entre au moins un des deux tours.');
+        /* garde-fous : un ruban mal lu ou une faute de frappe ne doivent pas
+           polluer une courbe qu'on regarde sur des mois. */
+        if(e&&(e<60||e>200)) return toast('Un tour d\'épaules entre 60 et 200 cm.');
+        if(t&&(t<40||t>200)) return toast('Un tour de taille entre 40 et 200 cm.');
+        if(e&&t&&e<=t) return toast('Épaules plus petites que la taille ? Vérifie : tu as peut-être inversé les deux champs.');
+        if(!addMes(e?Math.round(e*2)/2:null, t?Math.round(t*2)/2:null)) return;
+        const y=overlay.scrollTop; paint(); overlay.scrollTop=y; toast('📐 Mesures enregistrées'); };
+      inner.querySelector('#pPhoto').onclick=()=>{
+        if(!addPhoto()) return;
+        const y=overlay.scrollTop; paint(); overlay.scrollTop=y; toast('📸 Photo du '+frDate(todayStr())+' notée'); };
       inner.querySelector('#pSave').onclick=()=>{
         const t=+inner.querySelector('#pTaille').value||0, pp=+inner.querySelector('#pPoids').value||0;
         if(t>=120&&t<=230) P.taille=Math.round(t);
@@ -3206,13 +3330,13 @@ function openProfil(after){
   });
 }
 function profCard(){
-  const P=prof(), o=OBJ[P.obj], kg=poidsAct(), d=poidsDelta(21);
+  const P=prof(), o=OBJ[P.obj], kg=poidsAct(), d=poidsDelta(21), mr=ratioDe(mesAct());
   const c=document.createElement('div'); c.className='card profcard';
   c.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">${o.e}</span>
     <div style="flex:1"><b style="font-size:15px">${o.nom}</b><small style="display:block;color:var(--dim);font-size:12px;margin-top:2px">${o.q}</small></div></div>
     ${kg?`<div class="profgrid"><div><b>${kg} kg</b><small>à déplacer</small></div>
       <div><b>${d?(d.kg>0?'+':'')+String(d.kg).replace('.',',')+' kg':'—'}</b><small>${d?d.jours+' derniers jours':'pèse-toi 2 fois'}</small></div>
-      <div><b>${Math.round(kg*0.9)} kg</b><small>sur un HSPU</small></div></div>`
+      <div><b${mr?' style="color:var(--acc)"':''}>${mr?fmtR(mr):Math.round(kg*0.9)+' kg'}</b><small>${mr?'épaules / taille':'sur un HSPU'}</small></div></div>`
     :`<p class="sub" style="margin-top:9px">Ni taille ni poids enregistrés. En calisthénie ton poids <b style="color:var(--txt)">est</b> ta charge : sans lui, l'app ne peut pas te dire combien de kilos tu as déplacés dans une séance.</p>`}
     <button class="btn ghost" id="goProf">${kg?'👤 Objectif, taille, poids':'👤 Renseigner mon profil'}</button>`;
   c.querySelector('#goProf').onclick=()=>openProfil();
